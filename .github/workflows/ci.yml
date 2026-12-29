@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install MoonBit toolchain
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Setup Node.js and Python
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install offline verification Python dependencies
+        run: python3 -m pip install --upgrade numpy scipy astropy
+
+      - name: 1. Enforce moonc >= 1.0.0-rc1 compiler floor
+        run: python3 tools/check-moonc-version.py
+
+      - name: 2. Formatting check
+        run: moon fmt --check
+
+      - name: 3. Frozen public API snapshot (.mbti)
+        run: |
+          moon info --target wasm-gc
+          git diff --exit-code -- '*.mbti'
+
+      - name: 4. Type & warning check across all targets
+        run: moon check --target all --deny-warn
+
+      - name: 5. Full test suite across js, wasm-gc, and native (incl. README.mbt.md)
+        run: |
+          moon test --target js --deny-warn
+          moon test --target wasm-gc --deny-warn
+          moon test --target native --deny-warn
+
+      - name: 6. Release builds across js, wasm-gc, and native
+        run: |
+          moon build --target js --release --deny-warn
+          moon build --target wasm-gc --release --deny-warn
+          moon build --target native --release --deny-warn
+
+      - name: 7. Package archive integrity & 9-mutant rejection gate
+        run: python3 tools/ci-package.py
+
+      - name: 8. CLI subprocess contract tests (35 contracts)
+        run: python3 tools/ci-consumers.py
+
+      - name: 9. Standalone external public consumer across 3 backends
+        run: python3 tools/ci-public-consumer.py
+
+      - name: 10. Runnable cmd/* artifact sanity checks
+        run: |
+          node _build/js/release/build/cmd/main/main.js
+          node _build/js/release/build/cmd/audit_suite/audit_suite.js
+          node _build/js/release/build/cmd/render_svg/render_svg.js | head -n 2 | grep -q "<svg"
+          node _build/js/release/build/cmd/render_html/render_html.js | head -n 2 | grep -q "<!DOCTYPE html>"
+
+      - name: 11. Independent NumPy/SciPy & Astropy oracles + clean tree check
+        run: |
+          python3 verification/verify_oracle.py
+          python3 -m py_compile verification/verify_astropy.py
+          python3 verification/verify_astropy.py --strict
+          git diff --exit-code
