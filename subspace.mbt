@@ -72,7 +72,7 @@ fn resolve_subspace_dim(
 pub fn estimate_subspace_order(
   values : Array[Double],
   subspace_dim? : Int32,
-  demean~ : Bool = true,
+  demean~ : Bool = false,
 ) -> Result[SubspaceOrderResult, SpectrumError] {
   match validate_uniform_signal(values, 1.0, 8, "estimate_subspace_order") {
     Err(e) => return Err(e)
@@ -165,7 +165,7 @@ pub fn music_spectrum(
   signal_dim : Int32,
   subspace_dim? : Int32,
   nfft~ : Int32 = 2048,
-  demean~ : Bool = true,
+  demean~ : Bool = false,
 ) -> Result[MusicResult, SpectrumError] {
   match validate_uniform_signal(values, sample_rate_hz, 8, "music_spectrum") {
     Err(e) => return Err(e)
@@ -312,7 +312,7 @@ pub fn esprit_frequencies(
   sample_rate_hz : Double,
   signal_dim : Int32,
   subspace_dim? : Int32,
-  demean~ : Bool = true,
+  demean~ : Bool = false,
 ) -> Result[EspritResult, SpectrumError] {
   match
     validate_uniform_signal(values, sample_rate_hz, 8, "esprit_frequencies") {

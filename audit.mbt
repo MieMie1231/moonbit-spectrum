@@ -699,7 +699,7 @@ pub fn audit_subspace(
   music? : MusicResult,
   esprit? : EspritResult,
   prony? : PronyResult,
-  demean~ : Bool = true,
+  demean~ : Bool = false,
 ) -> AuditCertificate {
   let checks : Array[AuditCheck] = []
   let x = demean_copy(values, demean)
