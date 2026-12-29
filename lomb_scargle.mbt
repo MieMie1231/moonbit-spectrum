@@ -186,7 +186,8 @@ fn lomb_eval_single(
   let n = times_s.length()
   let omega = two_pi * freq_hz
   let base_offset = if center_data || floating_mean { y_mean } else { 0.0 }
-  if yy <= 1.0e-30 || omega <= 0.0 {
+  let scale_tol = 1.0e-26 * (y_mean * y_mean + 1.0)
+  if yy <= scale_tol || omega <= 0.0 {
     return (0.0, 0.0, 0.0, base_offset)
   }
   let mut c_sum = 0.0

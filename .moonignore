@@ -1,0 +1,12 @@
+.git/
+.github/
+_build/
+target/
+.mooncakes/
+verification/
+examples/public_consumer/
+__pycache__/
+*.pyc
+*.zip
+.DS_Store
+Thumbs.db

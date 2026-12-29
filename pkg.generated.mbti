@@ -1,0 +1,359 @@
+// Generated file, DON'T EDIT IT
+package "moonport/spectrum"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const MAX_INPUT_BYTES : Int32 = 16777216
+
+pub fn ar_burg(Array[Double], Int32, sample_rate_hz? : Double, demean? : Bool) -> Result[ArModel, SpectrumError]
+
+pub fn ar_criterion_score(ArModel, ArOrderCriterion) -> Result[Double, SpectrumError]
+
+pub fn ar_fit(Array[Double], Int32, estimator? : ArMethod, sample_rate_hz? : Double, demean? : Bool) -> Result[ArModel, SpectrumError]
+
+pub fn ar_modcov(Array[Double], Int32, sample_rate_hz? : Double, demean? : Bool) -> Result[ArModel, SpectrumError]
+
+pub fn ar_order_selection_to_json(ArOrderSelection) -> String
+
+pub fn ar_psd(ArModel, nfft? : Int32, frequencies_hz? : Array[Double]) -> Result[ArPsdResult, SpectrumError]
+
+pub fn ar_psd_at(ArModel, Double, one_sided? : Bool) -> Result[Double, SpectrumError]
+
+pub fn ar_result_to_json(ArModel, psd_res? : ArPsdResult) -> String
+
+pub fn ar_yule_walker(Array[Double], Int32, sample_rate_hz? : Double, demean? : Bool) -> Result[ArModel, SpectrumError]
+
+pub fn audit_ar(Array[Double], ArModel, psd_result? : ArPsdResult, demean? : Bool) -> AuditCertificate
+
+pub fn audit_certificate_to_json(AuditCertificate) -> String
+
+pub fn audit_dpss(DpssResult) -> AuditCertificate
+
+pub fn audit_lomb(Array[Double], Array[Double], LombResult, dy? : Array[Double], config? : LombConfig) -> AuditCertificate
+
+pub fn audit_multitaper(Array[Double], MultitaperResult, demean? : Bool) -> AuditCertificate
+
+pub fn audit_subspace(Array[Double], music? : MusicResult, esprit? : EspritResult, prony? : PronyResult, demean? : Bool) -> AuditCertificate
+
+pub fn autofrequency(Array[Double], samples_per_peak? : Double, nyquist_factor? : Double, minimum_frequency? : Double, maximum_frequency? : Double) -> Result[Array[Double], SpectrumError]
+
+pub fn decode_text_bytes(Bytes) -> Result[String, SpectrumError]
+
+pub fn dpss(Int32, Double, k? : Int32) -> Result[DpssResult, SpectrumError]
+
+pub fn dpss_result_to_json(DpssResult) -> String
+
+pub fn esprit_frequencies(Array[Double], Double, Int32, subspace_dim? : Int32, demean? : Bool) -> Result[EspritResult, SpectrumError]
+
+pub fn esprit_result_to_json(EspritResult) -> String
+
+pub fn estimate_subspace_order(Array[Double], subspace_dim? : Int32, demean? : Bool) -> Result[SubspaceOrderResult, SpectrumError]
+
+pub fn evaluate_sinusoid(SinusoidFit, Array[Double]) -> Array[Double]
+
+pub fn false_alarm_level(Double, Double, Int32, Double, normalization? : LombNormalization, floating_mean? : Bool) -> Result[Double, SpectrumError]
+
+pub fn false_alarm_probability(Double, Double, Int32, Double, normalization? : LombNormalization, floating_mean? : Bool) -> Result[Double, SpectrumError]
+
+pub fn harmonic_ftest_to_json(HarmonicFTestResult) -> String
+
+pub fn lomb_result_to_json(LombResult) -> String
+
+pub fn lomb_scargle(Array[Double], Array[Double], frequencies_hz? : Array[Double], dy? : Array[Double], config? : LombConfig) -> Result[LombResult, SpectrumError]
+
+pub fn lomb_scargle_model(Array[Double], Array[Double], Double, dy? : Array[Double], config? : LombConfig) -> Result[SinusoidFit, SpectrumError]
+
+pub fn lomb_scargle_power(Array[Double], Array[Double], Array[Double], dy? : Array[Double], config? : LombConfig) -> Result[Array[Double], SpectrumError]
+
+pub fn multitaper_psd(Array[Double], Double, nw? : Double, k? : Int32, nfft? : Int32, weighting? : MultitaperWeighting, demean? : Bool) -> Result[MultitaperResult, SpectrumError]
+
+pub fn multitaper_result_to_json(MultitaperResult) -> String
+
+pub fn music_result_to_json(MusicResult) -> String
+
+pub fn music_spectrum(Array[Double], Double, Int32, subspace_dim? : Int32, nfft? : Int32, demean? : Bool) -> Result[MusicResult, SpectrumError]
+
+pub fn parse_signal_bytes(Bytes) -> Result[SignalDataset, SpectrumError]
+
+pub fn parse_signal_csv(String) -> Result[SignalDataset, SpectrumError]
+
+pub fn prony_decompose(Array[Double], Int32, sample_rate_hz? : Double) -> Result[PronyResult, SpectrumError]
+
+pub fn prony_result_to_json(PronyResult) -> String
+
+pub fn render_dashboard_html(String, LombResult, MultitaperResult, ArPsdResult, MusicResult, EspritResult, Array[AuditCertificate]) -> String
+
+pub fn render_dashboard_svg(String, LombResult, MultitaperResult, ArPsdResult, MusicResult, EspritResult) -> String
+
+pub fn render_lomb_svg(String, LombResult) -> String
+
+pub fn select_ar_order(Array[Double], Int32, estimator? : ArMethod, criterion? : ArOrderCriterion, sample_rate_hz? : Double, demean? : Bool) -> Result[ArOrderSelection, SpectrumError]
+
+pub fn subspace_order_to_json(SubspaceOrderResult) -> String
+
+pub fn thomson_f_test(Array[Double], Double, nw? : Double, k? : Int32, nfft? : Int32, demean? : Bool) -> Result[HarmonicFTestResult, SpectrumError]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ArMethod {
+  Burg
+  YuleWalker
+  ModifiedCovariance
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ArModel {
+  estimator : ArMethod
+  order : Int32
+  ar_coeffs : Array[Double]
+  variance : Double
+  reflection_coeffs : Array[Double]
+  poles : Array[Complex]
+  max_pole_radius : Double
+  is_stable : Bool
+  sample_count : Int32
+  sample_rate_hz : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ArOrderCriterion {
+  Aic
+  Aicc
+  Bic
+  Fpe
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ArOrderSelection {
+  estimator : ArMethod
+  criterion : ArOrderCriterion
+  best_order : Int32
+  orders : Array[Int32]
+  scores : Array[Double]
+  best_model : ArModel
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ArPsdResult {
+  model : ArModel
+  frequencies_hz : Array[Double]
+  psd : Array[Double]
+  peak_frequency_hz : Double
+  peak_psd : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AuditCertificate {
+  domain : String
+  certified : Bool
+  checks : Array[AuditCheck]
+  summary : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AuditCheck {
+  name : String
+  passed : Bool
+  measured : Double
+  tolerance : Double
+  detail : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Complex {
+  re : Double
+  im : Double
+}
+pub fn Complex::abs(Self) -> Double
+pub fn Complex::add(Self, Self) -> Self
+pub fn Complex::arg(Self) -> Double
+pub fn Complex::conj(Self) -> Self
+pub fn Complex::div(Self, Self) -> Result[Self, SpectrumError]
+pub fn Complex::mul(Self, Self) -> Self
+pub fn Complex::new(Double, Double) -> Self
+pub fn Complex::norm2(Self) -> Double
+pub fn Complex::sub(Self, Self) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DpssResult {
+  n : Int32
+  nw : Double
+  k : Int32
+  tapers : Array[Array[Double]]
+  ratios : Array[Double]
+  tridiag_eigenvalues : Array[Double]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EspritResult {
+  frequencies_hz : Array[Double]
+  amplitudes : Array[Double]
+  phases_rad : Array[Double]
+  eigenvalues : Array[Complex]
+  subspace_dim : Int32
+  signal_dim : Int32
+  sample_rate_hz : Double
+  used_tls : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HarmonicFTestResult {
+  frequencies_hz : Array[Double]
+  f_values : Array[Double]
+  p_values : Array[Double]
+  line_amplitudes : Array[Double]
+  peak_frequency_hz : Double
+  peak_f_value : Double
+  peak_p_value : Double
+  dof_num : Int32
+  dof_den : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LombConfig {
+  floating_mean : Bool
+  center_data : Bool
+  normalization : LombNormalization
+}
+pub fn LombConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LombNormalization {
+  Standard
+  Model
+  Log
+  Psd
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LombResult {
+  frequencies_hz : Array[Double]
+  power : Array[Double]
+  peak_frequency_hz : Double
+  peak_power : Double
+  peak_fap : Double
+  fap_level_01 : Double
+  fap_level_001 : Double
+  best_fit : SinusoidFit
+  normalization : LombNormalization
+  floating_mean : Bool
+  sample_count : Int32
+  max_frequency_hz : Double
+  time_variance_s2 : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MultitaperResult {
+  frequencies_hz : Array[Double]
+  psd : Array[Double]
+  dof : Array[Double]
+  taper_ratios : Array[Double]
+  nw : Double
+  k : Int32
+  nfft : Int32
+  sample_rate_hz : Double
+  weighting : MultitaperWeighting
+  eigenspectra_mean_power : Double
+  signal_variance : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MultitaperWeighting {
+  Uniform
+  Eigen
+  Adaptive
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MusicResult {
+  frequencies_hz : Array[Double]
+  pseudospectrum : Array[Double]
+  peak_frequencies_hz : Array[Double]
+  eigenvalues : Array[Double]
+  subspace_dim : Int32
+  signal_dim : Int32
+  sample_rate_hz : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PronyMode {
+  frequency_hz : Double
+  damping_per_s : Double
+  amplitude : Double
+  phase_rad : Double
+  pole : Complex
+  is_real_mode : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PronyResult {
+  order : Int32
+  sample_rate_hz : Double
+  modes : Array[PronyMode]
+  ar_coeffs : Array[Double]
+  reconstructed : Array[Double]
+  relative_residual : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SignalDataset {
+  name : String
+  time_unit : TimeUnit
+  sample_rate_hz : Double?
+  times_s : Array[Double]
+  values : Array[Double]
+  uncertainties : Array[Double]?
+  is_uniform : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SinusoidFit {
+  frequency_hz : Double
+  cos_coeff : Double
+  sin_coeff : Double
+  offset : Double
+  amplitude : Double
+  phase_rad : Double
+  power : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SpectrumError {
+  InvalidInput(String)
+  EncodingError(String)
+  ParseError(Int32, String)
+  NumericalError(String)
+  SizeLimitExceeded(Int32, Int32)
+}
+pub fn SpectrumError::message(Self) -> String
+pub impl Show for SpectrumError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SubspaceOrderResult {
+  subspace_dim : Int32
+  snapshots : Int32
+  eigenvalues : Array[Double]
+  mdl_scores : Array[Double]
+  aic_scores : Array[Double]
+  mdl_signal_dim : Int32
+  aic_signal_dim : Int32
+  estimated_sinusoids : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TimeUnit {
+  Seconds
+  Milliseconds
+  Days
+}
+pub fn TimeUnit::label(Self) -> String
+pub fn TimeUnit::to_seconds_scale(Self) -> Double
+
+// Type aliases
+
+// Traits
