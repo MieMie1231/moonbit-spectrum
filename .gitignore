@@ -1,0 +1,9 @@
+target/
+_build/
+.mooncakes/
+*.zip
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db
