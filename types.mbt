@@ -1,5 +1,5 @@
 ///|
-/// Structured fail-closed error type for all `moonport/spectrum` operations.
+/// Structured fail-closed error type for all `MieMie1231/spectrum` operations.
 #derive(Debug, Eq)
 pub(all) enum SpectrumError {
   InvalidInput(String)

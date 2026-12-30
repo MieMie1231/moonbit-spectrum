@@ -1,6 +1,6 @@
 # Legal Provenance & Sources (`SOURCES.md`)
 
-`moonbit-spectrum` (`moonport/spectrum@0.1.0`) is an original clean-room MoonBit implementation licensed under verbatim OSI **Apache License 2.0** (`LICENSE`, 11,358 bytes LF, SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`).
+`moonbit-spectrum` (`MieMie1231/spectrum@0.1.0`) is an original clean-room MoonBit implementation licensed under verbatim OSI **Apache License 2.0** (`LICENSE`, 11,358 bytes LF, SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`).
 
 No third-party source code, compiled binaries, or copyrighted datasets are copied into this repository or packaged archive (`moon package --list` excludes `verification/` and `examples/public_consumer/`).
 

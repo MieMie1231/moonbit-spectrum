@@ -36,7 +36,7 @@ function fail(code, message, extraData) {
 
 function printHelp() {
   const text = [
-    "moonbit-spectrum CLI (moonport/spectrum v" + VERSION + ")",
+    "moonbit-spectrum CLI (MieMie1231/spectrum v" + VERSION + ")",
     "",
     "Usage:",
     "  node tools/spectrum.cjs <command> [input.csv | --stdin] [options]",
@@ -92,7 +92,7 @@ function parseArgs(argv) {
     process.exit(0);
   }
   if (args[0] === "--version" || args[0] === "-v") {
-    process.stdout.write(`moonport/spectrum ${VERSION}\n`);
+    process.stdout.write(`MieMie1231/spectrum ${VERSION}\n`);
     process.exit(0);
   }
   const cmd = args[0];

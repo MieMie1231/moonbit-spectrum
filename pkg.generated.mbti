@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "moonport/spectrum"
+package "MieMie1231/spectrum"
 
 import {
   "moonbitlang/core/debug",

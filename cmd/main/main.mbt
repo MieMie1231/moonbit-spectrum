@@ -85,6 +85,6 @@ fn main {
     }
   }
   println(
-    "{\"ok\":true,\"schema\":\"moonport.spectrum.summary.v1\",\"lomb_peak_hz\":\{lomb.peak_frequency_hz},\"lomb_peak_power\":\{lomb.peak_power},\"lomb_peak_fap\":\{lomb.peak_fap},\"mtm_k\":\{mtm.k},\"mtm_lambda0\":\{mtm.taper_ratios[0]},\"burg_stable\":\{burg.is_stable},\"burg_max_pole_radius\":\{burg.max_pole_radius},\"esprit_peaks_hz\":[\{esprit.frequencies_hz[0]},\{esprit.frequencies_hz[1]}],\"prony_modes\":\{prony.modes.length()},\"prony_residual\":\{prony.relative_residual}}",
+    "{\"ok\":true,\"schema\":\"miemie1231.spectrum.summary.v1\",\"lomb_peak_hz\":\{lomb.peak_frequency_hz},\"lomb_peak_power\":\{lomb.peak_power},\"lomb_peak_fap\":\{lomb.peak_fap},\"mtm_k\":\{mtm.k},\"mtm_lambda0\":\{mtm.taper_ratios[0]},\"burg_stable\":\{burg.is_stable},\"burg_max_pole_radius\":\{burg.max_pole_radius},\"esprit_peaks_hz\":[\{esprit.frequencies_hz[0]},\{esprit.frequencies_hz[1]}],\"prony_modes\":\{prony.modes.length()},\"prony_residual\":\{prony.relative_residual}}",
   )
 }

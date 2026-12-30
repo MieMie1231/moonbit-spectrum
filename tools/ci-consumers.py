@@ -72,7 +72,7 @@ def main() -> int:
     check(
         "lomb_standard_floating_mean",
         cp.returncode == 0
-        and data["schema"] == "moonport.spectrum.lomb.v1"
+        and data["schema"] == "miemie1231.spectrum.lomb.v1"
         and abs(data["peak_frequency_hz"] - 0.35) < 0.01
         and data["peak_fap"] < 1e-12
         and data["floating_mean"] is True,
@@ -115,7 +115,7 @@ def main() -> int:
     check(
         "dpss_valid",
         cp.returncode == 0
-        and d_dpss["schema"] == "moonport.spectrum.dpss.v1"
+        and d_dpss["schema"] == "miemie1231.spectrum.dpss.v1"
         and len(d_dpss["tapers"]) == 5
         and d_dpss["ratios"][0] > 0.999999,
     )
@@ -272,7 +272,7 @@ def main() -> int:
         )
         check(
             "out_exclusive_nonascii_space_cross_cwd",
-            cp_out.returncode == 0 and out_json.is_file() and json.loads(out_json.read_text("utf-8"))["schema"] == "moonport.spectrum.lomb.v1",
+            cp_out.returncode == 0 and out_json.is_file() and json.loads(out_json.read_text("utf-8"))["schema"] == "miemie1231.spectrum.lomb.v1",
         )
 
         # 35. --exclusive collision leaves existing file intact and exits 2

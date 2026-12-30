@@ -1,6 +1,6 @@
 import {
   "moonbitlang/core/math",
-  "moonport/spectrum",
+  "MieMie1231/spectrum",
 }
 
 pkgtype(kind: "executable")

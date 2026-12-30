@@ -1,4 +1,4 @@
-# moonbit-spectrum (`moonport/spectrum`)
+# moonbit-spectrum (`MieMie1231/spectrum`)
 
 Clean-room spectral analysis library and CLI in pure MoonBit targeting **`js`**, **`wasm-gc`**, and **`native`** with zero third-party runtime dependencies.
 
@@ -10,7 +10,7 @@ Clean-room spectral analysis library and CLI in pure MoonBit targeting **`js`**,
 - **Subspace Super-Resolution & Damped-Exponential Decomposition** (`subspace.mbt`): **MUSIC** pseudospectrum, gridless **TLS-ESPRIT** (resolving twin sinusoids closer than the Fourier Rayleigh `1/T` limit to `< 1e-12 Hz`), **Wax-Kailath MDL / AIC** automatic signal-subspace order estimation, and **Prony's method** recovering both frequencies and exponential damping factors.
 - **Fail-Closed Encoding, Physical-Unit Invariance, Independent Audits & Offline Visuals** (`encoding.mbt`, `parser.mbt`, `audit.mbt`, `svg.mbt`, `report.mbt`): Pure-MoonBit strict `Bytes` decoder (UTF-8, UTF-8 BOM, UTF-16 LE/BE BOM), `# TIME_UNIT: s | ms | day` scaling invariance, independent fail-closed mathematical audit certificates, offline multi-panel SVG, and self-contained HTML5 dashboards.
 
-> **Publication Status Notice**: `moonport/spectrum@0.1.0` uses a pre-submission placeholder namespace (`moonport/spectrum`) and has **not** yet been published to `mooncakes.io`. Use the local clone / `moon.work` workflow in [Quickstart](#quickstart) until live publication is announced.
+> **Publication Status Notice**: `MieMie1231/spectrum@0.1.0` is prepared for `mooncakes.io` publication and has **not** yet been published. Use the local clone / `moon.work` workflow in [Quickstart](#quickstart) until live publication is announced.
 
 ---
 
@@ -18,7 +18,7 @@ Clean-room spectral analysis library and CLI in pure MoonBit targeting **`js`**,
 
 Based on a catalog scan of `mooncakes.io` (**5,021 packages** as of `2026-12-29`) and GitHub (`language:MoonBit`), existing DSP packages focus on uniform-grid filtering and audio/STFT transforms, while `moonbit-spectrum` covers irregular-time, multitaper, parametric AR, and subspace super-resolution estimation:
 
-| Capability | `moonbitstack/moondsp@0.1.7` | `HK-SHAO/dsp@0.2.0` | `moonport/spectrum@0.1.0` |
+| Capability | `moonbitstack/moondsp@0.1.7` | `HK-SHAO/dsp@0.2.0` | `MieMie1231/spectrum@0.1.0` |
 |---|---|---|---|
 | Uniform FIR/IIR filtering, STFT, MFCC, CQT, Griffin-Lim | Yes | Yes (FFT/STFT/Griffin-Lim) | Out of scope (complementary) |
 | Uneven/gapped Lomb-Scargle + Floating-Mean + Baluev FAP | No | No | **Yes** |
@@ -77,7 +77,7 @@ All core math, parsing, decoding, auditing, JSON formatting, SVG rendering, and 
 ### Build & Test Locally
 
 ```bash
-git clone https://github.com/moonport/moonbit-spectrum.git
+git clone https://github.com/MieMie1231/moonbit-spectrum.git
 cd moonbit-spectrum
 
 # Format, frozen public interface, and static check across all targets
@@ -98,16 +98,16 @@ moon build --target native --release --deny-warn
 
 ### Consuming as a Local Workspace Dependency (`moon.work`)
 
-See `examples/public_consumer/` for a complete standalone consumer module that imports `moonport/spectrum@0.1.0` via a local `moon.work` workspace and runs identically across `js`, `wasm-gc`, and `native`:
+See `examples/public_consumer/` for a complete standalone consumer module that imports `MieMie1231/spectrum@0.1.0` via a local `moon.work` workspace and runs identically across `js`, `wasm-gc`, and `native`:
 
 ```moonbit
 // examples/public_consumer/moon.mod
-name = "moonport/spectrum_consumer"
+name = "MieMie1231/spectrum_consumer"
 version = "0.1.0"
 preferred_target = "wasm-gc"
 
 import {
-  "moonport/spectrum@0.1.0",
+  "MieMie1231/spectrum@0.1.0",
 }
 ```
 

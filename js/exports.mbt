@@ -199,7 +199,7 @@ pub fn cli_multitaper_bytes(
     Err(e) => err_json(2, e.message())
     Ok(ft) =>
       ok_json(
-        "{\"schema\":\"moonport.spectrum.multitaper_ftest.v1\",\"multitaper\":\{@spectrum.multitaper_result_to_json(mtm)},\"f_test\":\{@spectrum.harmonic_ftest_to_json(ft)}}",
+        "{\"schema\":\"miemie1231.spectrum.multitaper_ftest.v1\",\"multitaper\":\{@spectrum.multitaper_result_to_json(mtm)},\"f_test\":\{@spectrum.harmonic_ftest_to_json(ft)}}",
       )
   }
 }
@@ -250,7 +250,7 @@ pub fn cli_ar_bytes(
       Ok(p) => p
     }
     return ok_json(
-      "{\"schema\":\"moonport.spectrum.ar_auto.v1\",\"selection\":\{@spectrum.ar_order_selection_to_json(sel)},\"model\":\{@spectrum.ar_result_to_json(sel.best_model, psd_res~)}}",
+      "{\"schema\":\"miemie1231.spectrum.ar_auto.v1\",\"selection\":\{@spectrum.ar_order_selection_to_json(sel)},\"model\":\{@spectrum.ar_result_to_json(sel.best_model, psd_res~)}}",
     )
   }
   let p = if order > 0 { order } else { 4 }
@@ -544,7 +544,7 @@ pub fn cli_diff_bytes(raw_a : Bytes, raw_b : Bytes, tol : Double) -> String {
     }
   }
   let passed = max_drift <= tol
-  let payload = "{\"schema\":\"moonport.spectrum.diff.v1\",\"passed\":\{passed},\"tolerance\":\{tol},\"unit_a\":\{esc(a.time_unit.label())},\"unit_b\":\{esc(b.time_unit.label())},\"peak_freq_drift_hz\":\{peak_freq_drift},\"peak_power_drift\":\{peak_power_drift},\"max_power_drift\":\{max_power_drift},\"fap_drift\":\{fap_drift},\"max_drift\":\{max_drift}}"
+  let payload = "{\"schema\":\"miemie1231.spectrum.diff.v1\",\"passed\":\{passed},\"tolerance\":\{tol},\"unit_a\":\{esc(a.time_unit.label())},\"unit_b\":\{esc(b.time_unit.label())},\"peak_freq_drift_hz\":\{peak_freq_drift},\"peak_power_drift\":\{peak_power_drift},\"max_power_drift\":\{max_power_drift},\"fap_drift\":\{fap_drift},\"max_drift\":\{max_drift}}"
   if passed {
     ok_json(payload)
   } else {

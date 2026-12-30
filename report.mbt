@@ -101,10 +101,10 @@ fn ar_method_label(m : ArMethod) -> String {
 }
 
 ///|
-/// Serialize a `LombResult` into versioned canonical JSON (`schema = "moonport.spectrum.lomb.v1"`).
+/// Serialize a `LombResult` into versioned canonical JSON (`schema = "miemie1231.spectrum.lomb.v1"`).
 pub fn lomb_result_to_json(res : LombResult) -> String {
   let buf = StringBuilder()
-  buf.write_string("{\"schema\":\"moonport.spectrum.lomb.v1\",")
+  buf.write_string("{\"schema\":\"miemie1231.spectrum.lomb.v1\",")
   buf.write_string(
     "\"normalization\":\{json_escape(norm_label(res.normalization))},",
   )
@@ -128,10 +128,10 @@ pub fn lomb_result_to_json(res : LombResult) -> String {
 }
 
 ///|
-/// Serialize a `DpssResult` into versioned canonical JSON (`schema = "moonport.spectrum.dpss.v1"`).
+/// Serialize a `DpssResult` into versioned canonical JSON (`schema = "miemie1231.spectrum.dpss.v1"`).
 pub fn dpss_result_to_json(res : DpssResult) -> String {
   let buf = StringBuilder()
-  buf.write_string("{\"schema\":\"moonport.spectrum.dpss.v1\",")
+  buf.write_string("{\"schema\":\"miemie1231.spectrum.dpss.v1\",")
   buf.write_string("\"n\":\{res.n},\"nw\":\{json_num(res.nw)},\"k\":\{res.k},")
   buf.write_string("\"ratios\":\{json_double_array(res.ratios)},")
   buf.write_string(
@@ -152,7 +152,7 @@ pub fn dpss_result_to_json(res : DpssResult) -> String {
 /// Serialize a `MultitaperResult` into versioned canonical JSON.
 pub fn multitaper_result_to_json(res : MultitaperResult) -> String {
   let buf = StringBuilder()
-  buf.write_string("{\"schema\":\"moonport.spectrum.multitaper.v1\",")
+  buf.write_string("{\"schema\":\"miemie1231.spectrum.multitaper.v1\",")
   buf.write_string(
     "\"nw\":\{json_num(res.nw)},\"k\":\{res.k},\"nfft\":\{res.nfft},",
   )
@@ -177,7 +177,7 @@ pub fn multitaper_result_to_json(res : MultitaperResult) -> String {
 /// Serialize a `HarmonicFTestResult` into versioned canonical JSON.
 pub fn harmonic_ftest_to_json(res : HarmonicFTestResult) -> String {
   let buf = StringBuilder()
-  buf.write_string("{\"schema\":\"moonport.spectrum.ftest.v1\",")
+  buf.write_string("{\"schema\":\"miemie1231.spectrum.ftest.v1\",")
   buf.write_string("\"peak_frequency_hz\":\{json_num(res.peak_frequency_hz)},")
   buf.write_string("\"peak_f_value\":\{json_num(res.peak_f_value)},")
   buf.write_string("\"peak_p_value\":\{json_num(res.peak_p_value)},")
@@ -197,7 +197,7 @@ pub fn harmonic_ftest_to_json(res : HarmonicFTestResult) -> String {
 /// Serialize an `ArModel` (plus optional evaluated `ArPsdResult`) into versioned canonical JSON.
 pub fn ar_result_to_json(model : ArModel, psd_res? : ArPsdResult) -> String {
   let buf = StringBuilder()
-  buf.write_string("{\"schema\":\"moonport.spectrum.ar.v1\",")
+  buf.write_string("{\"schema\":\"miemie1231.spectrum.ar.v1\",")
   buf.write_string(
     "\"estimator\":\{json_escape(ar_method_label(model.estimator))},",
   )
@@ -233,7 +233,7 @@ pub fn ar_result_to_json(model : ArModel, psd_res? : ArPsdResult) -> String {
 /// Serialize a `MusicResult` into versioned canonical JSON.
 pub fn music_result_to_json(res : MusicResult) -> String {
   let buf = StringBuilder()
-  buf.write_string("{\"schema\":\"moonport.spectrum.music.v1\",")
+  buf.write_string("{\"schema\":\"miemie1231.spectrum.music.v1\",")
   buf.write_string(
     "\"subspace_dim\":\{res.subspace_dim},\"signal_dim\":\{res.signal_dim},",
   )
@@ -255,7 +255,7 @@ pub fn music_result_to_json(res : MusicResult) -> String {
 /// Serialize an `EspritResult` into versioned canonical JSON.
 pub fn esprit_result_to_json(res : EspritResult) -> String {
   let buf = StringBuilder()
-  buf.write_string("{\"schema\":\"moonport.spectrum.esprit.v1\",")
+  buf.write_string("{\"schema\":\"miemie1231.spectrum.esprit.v1\",")
   buf.write_string(
     "\"subspace_dim\":\{res.subspace_dim},\"signal_dim\":\{res.signal_dim},",
   )
@@ -274,7 +274,7 @@ pub fn esprit_result_to_json(res : EspritResult) -> String {
 /// Serialize a `PronyResult` into versioned canonical JSON.
 pub fn prony_result_to_json(res : PronyResult) -> String {
   let buf = StringBuilder()
-  buf.write_string("{\"schema\":\"moonport.spectrum.prony.v1\",")
+  buf.write_string("{\"schema\":\"miemie1231.spectrum.prony.v1\",")
   buf.write_string("\"order\":\{res.order},")
   buf.write_string("\"sample_rate_hz\":\{json_num(res.sample_rate_hz)},")
   buf.write_string("\"relative_residual\":\{json_num(res.relative_residual)},")
@@ -297,7 +297,7 @@ pub fn prony_result_to_json(res : PronyResult) -> String {
 /// Serialize a `SubspaceOrderResult` into versioned canonical JSON.
 pub fn subspace_order_to_json(res : SubspaceOrderResult) -> String {
   let buf = StringBuilder()
-  buf.write_string("{\"schema\":\"moonport.spectrum.subspace_order.v1\",")
+  buf.write_string("{\"schema\":\"miemie1231.spectrum.subspace_order.v1\",")
   buf.write_string(
     "\"subspace_dim\":\{res.subspace_dim},\"snapshots\":\{res.snapshots},",
   )
@@ -315,7 +315,7 @@ pub fn subspace_order_to_json(res : SubspaceOrderResult) -> String {
 /// Serialize an `ArOrderSelection` into versioned canonical JSON.
 pub fn ar_order_selection_to_json(res : ArOrderSelection) -> String {
   let buf = StringBuilder()
-  buf.write_string("{\"schema\":\"moonport.spectrum.ar_order.v1\",")
+  buf.write_string("{\"schema\":\"miemie1231.spectrum.ar_order.v1\",")
   buf.write_string(
     "\"estimator\":\{json_escape(ar_method_label(res.estimator))},",
   )
@@ -329,7 +329,7 @@ pub fn ar_order_selection_to_json(res : ArOrderSelection) -> String {
 /// Serialize an `AuditCertificate` into versioned canonical JSON.
 pub fn audit_certificate_to_json(cert : AuditCertificate) -> String {
   let buf = StringBuilder()
-  buf.write_string("{\"schema\":\"moonport.spectrum.audit.v1\",")
+  buf.write_string("{\"schema\":\"miemie1231.spectrum.audit.v1\",")
   buf.write_string("\"domain\":\{json_escape(cert.domain)},")
   buf.write_string("\"certified\":\{cert.certified},")
   buf.write_string("\"summary\":\{json_escape(cert.summary)},")

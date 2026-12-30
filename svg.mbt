@@ -201,7 +201,7 @@ pub fn render_dashboard_svg(
     "<text x=\"28\" y=\"34\" font-size=\"18\" font-weight=\"700\" fill=\"#0f172a\">\{escape_xml(title)}</text>\n",
   )
   buf.write_string(
-    "<text x=\"28\" y=\"52\" font-size=\"11\" fill=\"#64748b\">moonport/spectrum v0.1.0 | Pure MoonBit Spectral Analysis (Lomb-Scargle + Baluev FAP | DPSS Multitaper vs Burg AR | MUSIC &amp; TLS-ESPRIT)</text>\n",
+    "<text x=\"28\" y=\"52\" font-size=\"11\" fill=\"#64748b\">MieMie1231/spectrum v0.1.0 | Pure MoonBit Spectral Analysis (Lomb-Scargle + Baluev FAP | DPSS Multitaper vs Burg AR | MUSIC &amp; TLS-ESPRIT)</text>\n",
   )
 
   // --- Panel 1 (Top): Lomb-Scargle Periodogram ---

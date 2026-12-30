@@ -104,7 +104,7 @@ fn main {
     }
   }
   let buf = StringBuilder()
-  buf.write_string("{\"schema\":\"moonport.spectrum.audit_suite.v1\",")
+  buf.write_string("{\"schema\":\"miemie1231.spectrum.audit_suite.v1\",")
   buf.write_string("\"all_certified\":\{all_ok},\"certificates\":[")
   for i = 0; i < certs.length(); i = i + 1 {
     if i > 0 {

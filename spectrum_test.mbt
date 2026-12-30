@@ -1255,14 +1255,14 @@ test "report: canonical JSON serializers emit versioned schema headers" {
     Err(_) => fail("lomb failed")
   }
   assert_true(
-    @spectrum.lomb_result_to_json(lomb).contains("moonport.spectrum.lomb.v1"),
+    @spectrum.lomb_result_to_json(lomb).contains("miemie1231.spectrum.lomb.v1"),
   )
   let d = match @spectrum.dpss(16, 2.5, k=3) {
     Ok(r) => r
     Err(_) => fail("dpss failed")
   }
   assert_true(
-    @spectrum.dpss_result_to_json(d).contains("moonport.spectrum.dpss.v1"),
+    @spectrum.dpss_result_to_json(d).contains("miemie1231.spectrum.dpss.v1"),
   )
   let sig = make_red_noise_with_line()
   let mtm = match @spectrum.multitaper_psd(sig, 100.0, nw=3.5, k=5) {
@@ -1271,7 +1271,7 @@ test "report: canonical JSON serializers emit versioned schema headers" {
   }
   assert_true(
     @spectrum.multitaper_result_to_json(mtm).contains(
-      "moonport.spectrum.multitaper.v1",
+      "miemie1231.spectrum.multitaper.v1",
     ),
   )
   let ft = match @spectrum.thomson_f_test(sig, 100.0, nw=3.5, k=5) {
@@ -1279,7 +1279,9 @@ test "report: canonical JSON serializers emit versioned schema headers" {
     Err(_) => fail("ftest failed")
   }
   assert_true(
-    @spectrum.harmonic_ftest_to_json(ft).contains("moonport.spectrum.ftest.v1"),
+    @spectrum.harmonic_ftest_to_json(ft).contains(
+      "miemie1231.spectrum.ftest.v1",
+    ),
   )
   let sel = match @spectrum.select_ar_order(sig, 5, sample_rate_hz=100.0) {
     Ok(r) => r
@@ -1287,12 +1289,12 @@ test "report: canonical JSON serializers emit versioned schema headers" {
   }
   assert_true(
     @spectrum.ar_order_selection_to_json(sel).contains(
-      "moonport.spectrum.ar_order.v1",
+      "miemie1231.spectrum.ar_order.v1",
     ),
   )
   assert_true(
     @spectrum.ar_result_to_json(sel.best_model).contains(
-      "moonport.spectrum.ar.v1",
+      "miemie1231.spectrum.ar.v1",
     ),
   )
   let twin = make_rayleigh_twin()
@@ -1302,7 +1304,7 @@ test "report: canonical JSON serializers emit versioned schema headers" {
   }
   assert_true(
     @spectrum.subspace_order_to_json(ord).contains(
-      "moonport.spectrum.subspace_order.v1",
+      "miemie1231.spectrum.subspace_order.v1",
     ),
   )
   let mus = match @spectrum.music_spectrum(twin, 64.0, 4, subspace_dim=20) {
@@ -1310,14 +1312,16 @@ test "report: canonical JSON serializers emit versioned schema headers" {
     Err(_) => fail("music failed")
   }
   assert_true(
-    @spectrum.music_result_to_json(mus).contains("moonport.spectrum.music.v1"),
+    @spectrum.music_result_to_json(mus).contains("miemie1231.spectrum.music.v1"),
   )
   let esp = match @spectrum.esprit_frequencies(twin, 64.0, 4, subspace_dim=20) {
     Ok(r) => r
     Err(_) => fail("esprit failed")
   }
   assert_true(
-    @spectrum.esprit_result_to_json(esp).contains("moonport.spectrum.esprit.v1"),
+    @spectrum.esprit_result_to_json(esp).contains(
+      "miemie1231.spectrum.esprit.v1",
+    ),
   )
   let pr = match
     @spectrum.prony_decompose(make_damped_ringdown(), 4, sample_rate_hz=100.0) {
@@ -1325,7 +1329,7 @@ test "report: canonical JSON serializers emit versioned schema headers" {
     Err(_) => fail("prony failed")
   }
   assert_true(
-    @spectrum.prony_result_to_json(pr).contains("moonport.spectrum.prony.v1"),
+    @spectrum.prony_result_to_json(pr).contains("miemie1231.spectrum.prony.v1"),
   )
 }
 

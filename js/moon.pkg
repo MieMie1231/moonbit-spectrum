@@ -1,5 +1,5 @@
 import {
-  "moonport/spectrum",
+  "MieMie1231/spectrum",
 }
 
 supported_targets = "js"

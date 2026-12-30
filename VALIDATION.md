@@ -1,6 +1,6 @@
 # Validation, Numerical Accuracy & Benchmarks (`VALIDATION.md`)
 
-All measurements below were recorded directly against `moonbit-spectrum` (`moonport/spectrum@0.1.0`) on the exact verification toolchain listed in §1.
+All measurements below were recorded directly against `moonbit-spectrum` (`MieMie1231/spectrum@0.1.0`) on the exact verification toolchain listed in §1.
 
 ---
 
@@ -85,7 +85,7 @@ Six dedicated negative-control tests in `spectrum_test.mbt` prove that no audit 
 
 ## 5. Out-of-Spec Non-Goals
 
-The following items are intentionally outside the scope of `moonport/spectrum@0.1.0` and are explicitly documented rather than silently approximated:
+The following items are intentionally outside the scope of `MieMie1231/spectrum@0.1.0` and are explicitly documented rather than silently approximated:
 
 - **Native C/Fortran FFI (FFTW, LAPACK, BLAS, CUDA)**: All transforms and eigensolvers are implemented in clean-room pure MoonBit for portable `js`, `wasm-gc`, and `native` execution without native shared libraries.
 - **2D / Spatial-Image Spectral Estimation & Beamforming Arrays**: This release targets 1D time-series signals (unevenly or uniformly sampled).
