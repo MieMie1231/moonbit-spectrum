@@ -1,9 +1,9 @@
 # moonbit-spectrum 项目申报书
 
 ## 基本信息
-- 项目名称：moonbit-spectrum：纯 MoonBit 谱估计与超分辨频谱分析基础库（`MieMie1231/spectrum@0.1.1`）
+- 项目名称：moonbit-spectrum：纯 MoonBit 谱估计与超分辨频谱分析基础库（`MieMie1231/spectrum@0.1.2`）
 - 参赛者：MieMie1231（https://github.com/MieMie1231）
-- GitHub 仓库链接：https://github.com/MieMie1231/moonbit-spectrum（18 个有效 commits，CI Run 52666537336 全绿）
+- GitHub 仓库链接：https://github.com/MieMie1231/moonbit-spectrum（19 个有效 commits，`moonc >= 1.0.0-rc3` CI 全绿）
 - 项目方向：MoonBit 科学计算基础库 / 信号处理基础设施
 - 是否为移植项目：是（洁净室移植 `cokelaer/spectrum` 与 `astropy.timeseries.LombScargle`）
 
@@ -27,7 +27,7 @@
 - `subspace.mbt`：`music_spectrum`、`esprit_frequencies`（TLS-ESPRIT 无网格超分辨）、MDL/AIC 维数估计与 `prony_decompose`；
 - 独立审计 `audit_lomb`/`audit_dpss`/`audit_multitaper`/`audit_ar`/`audit_subspace`（含 7 组 P0-5 篡改负控）、离线 SVG/HTML5、4 个 `cmd/*` 程序及 13 子命令 CLI；
 - 独立 NumPy/SciPy 校验 `verification/verify_oracle.py`（DPSS `9.85e-16`、LS `2.09e-15`、ESPRIT `1.60e-14 Hz`）及双上游严格对照 `verification/verify_astropy.py --strict`（`astropy` 浮动/固定均值 × 4 种归一化与 `cokelaer/spectrum` `arburg`/`aryule`/`modcovar`/`dpss` 全通）；
-- 73 个 MoonBit 测试（含 6 个 `README.mbt.md` 文档测试）三后端 `--deny-warn` 全通、40 项 CLI 契约与 9 项打包变异体拒绝；详表见 `VALIDATION.md` 与 `SOURCES.md`；
+- 73 个 MoonBit 测试（含 6 个 `README.mbt.md` 文档测试）在 `moonc >= 1.0.0-rc3` 下三后端 debug + `--release` 全通（438/438）、40 项 CLI 契约与 9 项打包变异体拒绝；详表见 `VALIDATION.md` 与 `SOURCES.md`；
 - 规范外非目标边界：不含 C/Fortran FFI（FFTW/LAPACK/CUDA）、二维图像谱、桌面交互绘图及均匀网格 FIR/IIR/STFT/MFCC 滤波。
 
 ## 移植或参考说明
@@ -38,4 +38,4 @@
 - 采用 MoonBit 1.0 `moon.mod`/`moon.pkg` 与 `Result[T, SpectrumError]`，零 NumPy/SciPy/C/Fortran 依赖；
 - 纯 MoonBit 实现 Sturm 三对角、Jacobi 特征值/SVD、Householder QR 与 Francis QR（三后端漂移 `1.78e-15`）；
 - 剥离 `matplotlib` 桌面绘图，改为离线 SVG/HTML5、严格字节解码、单位不变性 diff 与审计证书；
-- 以 MoonBit API、JSON 与 `tools/spectrum.cjs` CLI 交付，已正式发布至 `mooncakes.io`（https://mooncakes.io/docs/MieMie1231/spectrum ，`MieMie1231/spectrum@0.1.1`）。
+- 以 MoonBit API、JSON 与 `tools/spectrum.cjs` CLI 交付，已正式发布至 `mooncakes.io`（https://mooncakes.io/docs/MieMie1231/spectrum ，`MieMie1231/spectrum@0.1.2`）。

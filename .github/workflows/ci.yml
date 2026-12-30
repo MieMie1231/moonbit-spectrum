@@ -29,7 +29,7 @@ jobs:
       - name: Install offline verification Python dependencies
         run: python3 -m pip install --upgrade numpy scipy astropy spectrum
 
-      - name: 1. Enforce moonc >= 1.0.0-rc1 compiler floor
+      - name: 1. Enforce moonc >= 1.0.0-rc3 compiler floor
         run: python3 tools/check-moonc-version.py
 
       - name: 2. Formatting check
@@ -43,11 +43,14 @@ jobs:
       - name: 4. Type & warning check across all targets
         run: moon check --target all --deny-warn
 
-      - name: 5. Full test suite across js, wasm-gc, and native (incl. README.mbt.md)
+      - name: 5. Full test suite across js, wasm-gc, and native (debug + --release, incl. README.mbt.md)
         run: |
           moon test --target js --deny-warn
           moon test --target wasm-gc --deny-warn
           moon test --target native --deny-warn
+          moon test --target js --release --deny-warn
+          moon test --target wasm-gc --release --deny-warn
+          moon test --target native --release --deny-warn
 
       - name: 6. Release builds across js, wasm-gc, and native
         run: |

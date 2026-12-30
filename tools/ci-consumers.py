@@ -48,7 +48,7 @@ def main() -> int:
 
     # 2. --version
     cp = run_cli(["--version"])
-    check("version_flag", cp.returncode == 0 and b"0.1.1" in cp.stdout)
+    check("version_flag", cp.returncode == 0 and b"0.1.2" in cp.stdout)
 
     # 3. unknown command -> exit 2
     cp = run_cli(["nonexistent-cmd"])

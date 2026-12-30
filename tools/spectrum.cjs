@@ -6,7 +6,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 
 const MAX_INPUT_BYTES = 16 * 1024 * 1024;
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 
 function loadMoonLib() {
   const repoRoot = path.resolve(__dirname, "..");

@@ -1,6 +1,6 @@
 # Validation, Numerical Accuracy & Benchmarks (`VALIDATION.md`)
 
-All measurements below were recorded directly against `moonbit-spectrum` (`MieMie1231/spectrum@0.1.1`) on the exact verification toolchain listed in §1.
+All measurements below were recorded directly against `moonbit-spectrum` (`MieMie1231/spectrum@0.1.2`) on the exact verification toolchain listed in §1 (enforcing `moonc >= 1.0.0-rc3`).
 
 ---
 
@@ -77,7 +77,7 @@ Measured as 5-run wall-clock median (including runtime/process startup, after 1 
 | Static Safety Scan (all 21 non-test `.mbt` files) | **0 violations** | 0 `.unwrap()`, 0 `panic()`, 0 `abort()`, 0 `todo()`, 0 `Err(_) => ()`, 0 `_ => ()` |
 | `moon fmt --check` & `.mbti` diff check | **PASS** | `// Generated file, DON'T EDIT IT` (`moonc v1.0.0-rc3`) |
 | `moon check --target all --deny-warn` | **PASS** | 0 warnings, 0 errors across `js`, `wasm-gc`, `native` |
-| `moon test --deny-warn` × 3 backends | **73 / 73 × 3 = 219 PASS** | 4 `linalg_wbtest.mbt` + 63 `spectrum_test.mbt` + 6 `README.mbt.md` `mbt check` doc-tests |
+| `moon test --deny-warn` × 3 backends (debug + `--release`) | **73 / 73 × 6 = 438 PASS** | 4 `linalg_wbtest.mbt` + 63 `spectrum_test.mbt` + 6 `README.mbt.md` `mbt check` doc-tests across `js`/`wasm-gc`/`native` in both debug and `--release` modes |
 | `tools/ci-consumers.py` CLI Contracts | **40 / 40 PASS** | Exit codes `0`/`2`/`3`, `--stdin`, UTF-16 LE/BE BOM, `s`/`ms`/`day` diff, 16 MiB cap, `--out --exclusive`, auto-MDL, strict non-positive flag rejection, HTML escaping |
 | `tools/ci-public-consumer.py` External Consumer | **3 / 3 Backends PASS** | `examples/public_consumer/` verified bit-identical across `js`, `wasm-gc`, `native` |
 | `tools/ci-package.py` Archive & Mutant Gate | **PASS + 9 / 9 Mutants Rejected** | Verifies all 11 required artifacts + OSI `LICENSE` SHA-256 + rejects missing/tampered/leaked/traversal mutants |
@@ -96,7 +96,7 @@ Seven dedicated negative-control tests in `spectrum_test.mbt` prove that no audi
 
 ## 5. Out-of-Spec Non-Goals
 
-The following items are intentionally outside the scope of `MieMie1231/spectrum@0.1.1` and are explicitly documented rather than silently approximated:
+The following items are intentionally outside the scope of `MieMie1231/spectrum@0.1.2` and are explicitly documented rather than silently approximated:
 
 - **Native C/Fortran FFI (FFTW, LAPACK, BLAS, CUDA)**: All transforms and eigensolvers are implemented in clean-room pure MoonBit for portable `js`, `wasm-gc`, and `native` execution without native shared libraries.
 - **2D / Spatial-Image Spectral Estimation & Beamforming Arrays**: This release targets 1D time-series signals (unevenly or uniformly sampled).

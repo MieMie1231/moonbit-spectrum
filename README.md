@@ -10,7 +10,7 @@ Clean-room spectral analysis library and CLI in pure MoonBit targeting **`js`**,
 - **Subspace Super-Resolution & Damped-Exponential Decomposition** (`subspace.mbt`): **MUSIC** pseudospectrum, gridless **TLS-ESPRIT** (resolving twin sinusoids closer than the Fourier Rayleigh `1/T` limit to `< 1e-12 Hz`), **Wax-Kailath MDL / AIC** automatic signal-subspace order estimation, and **Prony's method** recovering both frequencies and exponential damping factors.
 - **Fail-Closed Encoding, Physical-Unit Invariance, Independent Audits & Offline Visuals** (`encoding.mbt`, `parser.mbt`, `audit.mbt`, `svg.mbt`, `report.mbt`): Pure-MoonBit strict `Bytes` decoder (UTF-8, UTF-8 BOM, UTF-16 LE/BE BOM), `# TIME_UNIT: s | ms | day` scaling invariance, independent fail-closed mathematical audit certificates, offline multi-panel SVG, and self-contained HTML5 dashboards.
 
-> **Live on Mooncakes**: `MieMie1231/spectrum@0.1.1` is published on [mooncakes.io](https://mooncakes.io/docs/MieMie1231/spectrum) (`moon add MieMie1231/spectrum@0.1.1`) and verified green across all 11 CI gates ([Run 52666537336](https://github.com/MieMie1231/moonbit-spectrum/actions/runs/52666537336), `moonc v1.0.0-rc3`, incl. strict Astropy + `cokelaer/spectrum` oracles).
+> **Live on Mooncakes**: `MieMie1231/spectrum@0.1.2` is published on [mooncakes.io](https://mooncakes.io/docs/MieMie1231/spectrum) (`moon add MieMie1231/spectrum@0.1.2`), targeting **`moonc >= 1.0.0-rc3`** with 3-backend debug & `--release` CI verification plus strict Astropy + `cokelaer/spectrum` oracles.
 
 ---
 
@@ -18,7 +18,7 @@ Clean-room spectral analysis library and CLI in pure MoonBit targeting **`js`**,
 
 Based on a catalog scan of `mooncakes.io` (**5,021 packages** as of `2026-12-29`) and GitHub (`language:MoonBit`), existing DSP packages focus on uniform-grid filtering and audio/STFT transforms, while `moonbit-spectrum` covers irregular-time, multitaper, parametric AR, and subspace super-resolution estimation:
 
-| Capability | `moonbitstack/moondsp@0.1.7` | `HK-SHAO/dsp@0.2.0` | `MieMie1231/spectrum@0.1.1` |
+| Capability | `moonbitstack/moondsp@0.1.7` | `HK-SHAO/dsp@0.2.0` | `MieMie1231/spectrum@0.1.2` |
 |---|---|---|---|
 | Uniform FIR/IIR filtering, STFT, MFCC, CQT, Griffin-Lim | Yes | Yes (FFT/STFT/Griffin-Lim) | Out of scope (complementary) |
 | Uneven/gapped Lomb-Scargle + Floating-Mean + Baluev FAP | No | No | **Yes** |
@@ -70,9 +70,15 @@ All core math, parsing, decoding, auditing, JSON formatting, SVG rendering, and 
 ## Quickstart
 
 ### Prerequisites
-- MoonBit toolchain `moonc >= 1.0.0-rc1` (verified on `moonc v1.0.0-rc3+59b6157b9`)
+- MoonBit toolchain **`moonc >= 1.0.0-rc3`** (verified on `moonc v1.0.0-rc3+59b6157b9`)
 - Node.js `>= 20` (for `tools/spectrum.cjs` CLI and JS backend)
 - Python `>= 3.11` with `numpy` and `scipy` (for offline oracle verification only)
+
+### Install via Mooncakes.io
+
+```bash
+moon add MieMie1231/spectrum@0.1.2
+```
 
 ### Build & Test Locally
 
@@ -80,15 +86,19 @@ All core math, parsing, decoding, auditing, JSON formatting, SVG rendering, and 
 git clone https://github.com/MieMie1231/moonbit-spectrum.git
 cd moonbit-spectrum
 
-# Format, frozen public interface, and static check across all targets
+# Compiler floor (>= 1.0.0-rc3), format, frozen public interface, and static check
+python3 tools/check-moonc-version.py
 moon fmt --check
 moon info --target wasm-gc
 moon check --target all --deny-warn
 
-# Full test suite (73 tests incl. 6 README.mbt.md doc-tests) on all 3 backends
+# Full test suite (73 tests incl. 6 README.mbt.md doc-tests) on all 3 backends (debug + --release)
 moon test --target js --deny-warn
 moon test --target wasm-gc --deny-warn
 moon test --target native --deny-warn
+moon test --target js --release --deny-warn
+moon test --target wasm-gc --release --deny-warn
+moon test --target native --release --deny-warn
 
 # Release builds for all 3 backends (generates js CJS bundle + 4 cmd/* executables)
 moon build --target js --release --deny-warn
@@ -98,16 +108,17 @@ moon build --target native --release --deny-warn
 
 ### Consuming as a Local Workspace Dependency (`moon.work`)
 
-See `examples/public_consumer/` for a complete standalone consumer module that imports `MieMie1231/spectrum@0.1.1` via a local `moon.work` workspace and runs identically across `js`, `wasm-gc`, and `native`:
+See `examples/public_consumer/` for a complete standalone consumer module that imports `MieMie1231/spectrum@0.1.2` via a local `moon.work` workspace and runs identically across `js`, `wasm-gc`, and `native`:
 
 ```moonbit
 // examples/public_consumer/moon.mod
 name = "MieMie1231/spectrum_consumer"
-version = "0.1.1"
+version = "0.1.2"
+license = "Apache-2.0"
 preferred_target = "wasm-gc"
 
 import {
-  "MieMie1231/spectrum@0.1.1",
+  "MieMie1231/spectrum@0.1.2",
 }
 ```
 
@@ -254,19 +265,22 @@ Full tables and reproduction commands are recorded in [`VALIDATION.md`](VALIDATI
 Run the complete local verification suite matching `.github/workflows/ci.yml`:
 
 ```bash
-python3 tools/check-moonc-version.py        # moonc >= 1.0.0-rc1
+python3 tools/check-moonc-version.py              # moonc >= 1.0.0-rc3
 moon fmt --check
 moon info --target wasm-gc && git diff --exit-code -- '*.mbti'
 moon check --target all --deny-warn
-moon test --target js --deny-warn           # 73/73 (incl. 6 README.mbt.md + 7 P0-5 tamper controls)
-moon test --target wasm-gc --deny-warn      # 73/73
-moon test --target native --deny-warn       # 73/73
-python3 tools/ci-package.py                 # genuine archive + 9/9 adversarial mutants rejected
-python3 tools/ci-consumers.py               # 40/40 CLI subprocess contract tests
-python3 tools/ci-public-consumer.py         # standalone consumer across js/wasm-gc/native
-python3 verification/verify_oracle.py       # 7/7 independent NumPy/SciPy oracle suites
-python3 verification/verify_astropy.py --strict  # Astropy (float/fixed × 4 norms) + cokelaer/spectrum (arburg/aryule/modcovar/dpss)
-python3 tools/bench_perf.py                 # 5-run median Release benchmark
+moon test --target js --deny-warn                 # 73/73 debug (incl. 6 README.mbt.md + 7 P0-5 controls)
+moon test --target wasm-gc --deny-warn            # 73/73 debug
+moon test --target native --deny-warn             # 73/73 debug
+moon test --target js --release --deny-warn       # 73/73 release
+moon test --target wasm-gc --release --deny-warn  # 73/73 release
+moon test --target native --release --deny-warn   # 73/73 release
+python3 tools/ci-package.py                       # genuine archive + 9/9 adversarial mutants rejected
+python3 tools/ci-consumers.py                     # 40/40 CLI subprocess contract tests
+python3 tools/ci-public-consumer.py               # standalone consumer across js/wasm-gc/native
+python3 verification/verify_oracle.py             # 7/7 independent NumPy/SciPy oracle suites
+python3 verification/verify_astropy.py --strict   # Astropy (float/fixed × 4 norms) + cokelaer/spectrum (arburg/aryule/modcovar/dpss)
+python3 tools/bench_perf.py                       # 5-run median Release benchmark
 ```
 
 ---

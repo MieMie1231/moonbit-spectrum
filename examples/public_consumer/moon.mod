@@ -1,11 +1,11 @@
 name = "MieMie1231/spectrum_consumer"
 
-version = "0.1.1"
+version = "0.1.2"
 
 license = "Apache-2.0"
 
 preferred_target = "wasm-gc"
 
 import {
-  "MieMie1231/spectrum@0.1.1",
+  "MieMie1231/spectrum@0.1.2",
 }
