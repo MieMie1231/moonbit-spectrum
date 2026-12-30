@@ -220,20 +220,37 @@ fn parse_time_unit(
 }
 
 ///|
+fn is_header_token(tok : String) -> Bool {
+  let trimmed = trim_ascii(tok)
+  if trimmed.length() == 0 {
+    return false
+  }
+  let chars = trimmed.to_array()
+  let c0 = chars[0]
+  let starts_ident = (c0 >= 'a' && c0 <= 'z') ||
+    (c0 >= 'A' && c0 <= 'Z') ||
+    c0 == '_'
+  if !starts_ident {
+    return false
+  }
+  let upper = to_ascii_upper(trimmed)
+  if upper == "NAN" || upper == "INF" || upper == "INFINITY" {
+    return false
+  }
+  true
+}
+
+///|
 fn is_header_row(fields : Array[String]) -> Bool {
   if fields.length() == 0 {
     return false
   }
-  let first = fields[0]
-  if first.length() == 0 {
-    return false
-  }
-  for ch in first {
-    if (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') {
-      return true
+  for f in fields {
+    if !is_header_token(f) {
+      return false
     }
   }
-  false
+  true
 }
 
 ///|
@@ -299,27 +316,61 @@ pub fn parse_signal_csv(text : String) -> Result[SignalDataset, SpectrumError] {
                 name = val
               }
             "TIME_UNIT" =>
-              match parse_time_unit(val, line_no) {
-                Err(e) => return Err(e)
-                Ok(u) => {
-                  time_unit = u
-                  explicit_unit = true
+              if values.length() > 0 {
+                return Err(
+                  ParseError(
+                    line_no, "TIME_UNIT directive must appear before data rows",
+                  ),
+                )
+              } else {
+                match parse_time_unit(val, line_no) {
+                  Err(e) => return Err(e)
+                  Ok(u) =>
+                    if explicit_unit && u != time_unit {
+                      return Err(
+                        ParseError(
+                          line_no, "conflicting duplicate TIME_UNIT directive",
+                        ),
+                      )
+                    } else {
+                      time_unit = u
+                      explicit_unit = true
+                    }
                 }
               }
             "FS" | "SAMPLE_RATE" | "SAMPLE_RATE_HZ" =>
-              match parse_finite_double(val, line_no) {
-                Err(e) => return Err(e)
-                Ok(fs) =>
-                  if fs <= 0.0 {
-                    return Err(
-                      ParseError(
-                        line_no,
-                        "FS must be strictly positive, got \{fs}",
-                      ),
-                    )
-                  } else {
-                    declared_fs = Some(fs)
-                  }
+              if values.length() > 0 {
+                return Err(
+                  ParseError(
+                    line_no, "FS directive must appear before data rows",
+                  ),
+                )
+              } else {
+                match parse_finite_double(val, line_no) {
+                  Err(e) => return Err(e)
+                  Ok(fs) =>
+                    if fs <= 0.0 {
+                      return Err(
+                        ParseError(
+                          line_no,
+                          "FS must be strictly positive, got \{fs}",
+                        ),
+                      )
+                    } else {
+                      match declared_fs {
+                        Some(prev_fs) =>
+                          if (prev_fs - fs).abs() > 1.0e-12 * (prev_fs + 1.0) {
+                            return Err(
+                              ParseError(
+                                line_no,
+                                "conflicting duplicate FS directive (\{prev_fs} vs \{fs})",
+                              ),
+                            )
+                          }
+                        None => declared_fs = Some(fs)
+                      }
+                    }
+                }
               }
             "DESCRIPTION" | "NOTE" | "SOURCE" | "AUTHOR" | "LICENSE" => ()
             other =>
@@ -426,9 +477,12 @@ pub fn parse_signal_csv(text : String) -> Result[SignalDataset, SpectrumError] {
           ),
         )
       Some(fs) => {
-        if explicit_unit {
-          // Validate TIME_UNIT isn't silently ignored for 1-col signals: FS is always in Hz (1/s)
-          ignore(time_unit)
+        if explicit_unit && time_unit != Seconds {
+          return Err(
+            InvalidInput(
+              "1-column CSV uses '# FS:' in Hz (1/s) and cannot declare non-second TIME_UNIT '\{time_unit.label()}'",
+            ),
+          )
         }
         let dt = 1.0 / fs
         for i = 0; i < n; i = i + 1 {

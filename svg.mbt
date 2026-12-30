@@ -201,7 +201,7 @@ pub fn render_dashboard_svg(
     "<text x=\"28\" y=\"34\" font-size=\"18\" font-weight=\"700\" fill=\"#0f172a\">\{escape_xml(title)}</text>\n",
   )
   buf.write_string(
-    "<text x=\"28\" y=\"52\" font-size=\"11\" fill=\"#64748b\">MieMie1231/spectrum v0.1.0 | Pure MoonBit Spectral Analysis (Lomb-Scargle + Baluev FAP | DPSS Multitaper vs Burg AR | MUSIC &amp; TLS-ESPRIT)</text>\n",
+    "<text x=\"28\" y=\"52\" font-size=\"11\" fill=\"#64748b\">MieMie1231/spectrum v0.1.1 | Pure MoonBit Spectral Analysis (Lomb-Scargle + Baluev FAP | DPSS Multitaper vs Burg AR | MUSIC &amp; TLS-ESPRIT)</text>\n",
   )
 
   // --- Panel 1 (Top): Lomb-Scargle Periodogram ---
@@ -485,7 +485,27 @@ pub fn render_lomb_svg(title : String, lomb : LombResult) -> String {
     buf.write_string(
       "<line x1=\"\{fmt_fixed(x0, 1)}\" y1=\"\{fmt_fixed(y_01, 1)}\" x2=\"\{fmt_fixed(x0 + w, 1)}\" y2=\"\{fmt_fixed(y_01, 1)}\" stroke=\"#f59e0b\" stroke-width=\"1.3\" stroke-dasharray=\"6,4\"/>\n",
     )
+    buf.write_string(
+      "<text x=\"\{fmt_fixed(x0 + w - 6.0, 1)}\" y=\"\{fmt_fixed(y_01 - 4.0, 1)}\" font-size=\"10\" text-anchor=\"end\" fill=\"#b45309\">Baluev FAP 1% (\{fmt_fixed(lomb.fap_level_01, 3)})</text>\n",
+    )
   }
+  let y_001 = y0 + h - lomb.fap_level_001 / ymax * h
+  if y_001 >= y0 && y_001 <= y0 + h {
+    buf.write_string(
+      "<line x1=\"\{fmt_fixed(x0, 1)}\" y1=\"\{fmt_fixed(y_001, 1)}\" x2=\"\{fmt_fixed(x0 + w, 1)}\" y2=\"\{fmt_fixed(y_001, 1)}\" stroke=\"#dc2626\" stroke-width=\"1.3\" stroke-dasharray=\"4,3\"/>\n",
+    )
+    buf.write_string(
+      "<text x=\"\{fmt_fixed(x0 + w - 6.0, 1)}\" y=\"\{fmt_fixed(y_001 - 4.0, 1)}\" font-size=\"10\" text-anchor=\"end\" fill=\"#b91c1c\">Baluev FAP 0.1% (\{fmt_fixed(lomb.fap_level_001, 3)})</text>\n",
+    )
+  }
+  let pk_x = x0 +
+    (lomb.peak_frequency_hz - fmin) /
+    (if fmax > fmin { fmax - fmin } else { 1.0 }) *
+    w
+  let pk_y = y0 + h - lomb.peak_power / ymax * h
+  buf.write_string(
+    "<circle cx=\"\{fmt_fixed(pk_x, 1)}\" cy=\"\{fmt_fixed(pk_y, 1)}\" r=\"4.5\" fill=\"#dc2626\" stroke=\"#ffffff\" stroke-width=\"1.5\"/>\n",
+  )
   buf.write_string("</svg>\n")
   buf.to_string()
 }

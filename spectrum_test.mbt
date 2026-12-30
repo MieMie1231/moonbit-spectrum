@@ -1533,3 +1533,186 @@ test "music & esprit: noiseless high-resolution frequency parity between MUSIC a
     (mus.peak_frequencies_hz[1] - esp.frequencies_hz[1]).abs() < 0.005,
   )
 }
+
+///|
+test "parser: headerless scientific and Fortran D-exponent first row is preserved" {
+  let csv = "1.0D-3,2.5D+0\n2.0e-3,-1.25e+0\n3.0D-3,0.75D+0\n4.0E-3,1.5E+0\n"
+  let ds = match @spectrum.parse_signal_csv(csv) {
+    Ok(d) => d
+    Err(e) => fail("unexpected parse error: \{e.message()}")
+  }
+  assert_eq(ds.values.length(), 4)
+  assert_true((ds.times_s[0] - 0.001).abs() < 1.0e-15)
+  assert_true((ds.values[0] - 2.5).abs() < 1.0e-15)
+}
+
+///|
+test "parser: corrupt NaN/Inf/bad first row fails closed instead of being skipped as header" {
+  assert_true(
+    @spectrum.parse_signal_csv("NaN,1.5\n1.0,2.0\n2.0,3.0\n") is Err(_),
+  )
+  assert_true(
+    @spectrum.parse_signal_csv("inf,1.5\n1.0,2.0\n2.0,3.0\n") is Err(_),
+  )
+  assert_true(
+    @spectrum.parse_signal_csv("bad,1.5\n1.0,2.0\n2.0,3.0\n") is Err(_),
+  )
+}
+
+///|
+test "parser: rejects non-second TIME_UNIT on 1-col CSV, conflicting duplicates, and post-data directives" {
+  let one_col_ms = "# TIME_UNIT: ms\n# FS: 100.0\n1.0\n2.0\n3.0\n4.0\n"
+  assert_true(@spectrum.parse_signal_csv(one_col_ms) is Err(_))
+  let dup_unit = "# TIME_UNIT: s\n# TIME_UNIT: ms\n0,1\n1,2\n2,3\n3,4\n"
+  assert_true(@spectrum.parse_signal_csv(dup_unit) is Err(_))
+  let post_unit = "0,1\n1,2\n# TIME_UNIT: ms\n2,3\n3,4\n"
+  assert_true(@spectrum.parse_signal_csv(post_unit) is Err(_))
+  let dup_fs = "# FS: 100\n# FS: 200\n1\n2\n3\n4\n"
+  assert_true(@spectrum.parse_signal_csv(dup_fs) is Err(_))
+}
+
+///|
+test "invariance: TIME_UNIT day vs s parity and UTF-16 BE BOM exact zero-drift parity" {
+  let (ts, ys, dy) = make_irregular_signal()
+  let buf_s = StringBuilder()
+  let buf_day = StringBuilder()
+  buf_s.write_string("# TIME_UNIT: s\nt,y,dy\n")
+  buf_day.write_string("# TIME_UNIT: day\nt,y,dy\n")
+  for i = 0; i < ts.length(); i = i + 1 {
+    buf_s.write_string("\{ts[i]},\{ys[i]},\{dy[i]}\n")
+    buf_day.write_string("\{ts[i] / 86400.0},\{ys[i]},\{dy[i]}\n")
+  }
+  let txt_s = buf_s.to_string()
+  let ds_s = match @spectrum.parse_signal_csv(txt_s) {
+    Ok(d) => d
+    Err(e) => fail(e.message())
+  }
+  let ds_day = match @spectrum.parse_signal_csv(buf_day.to_string()) {
+    Ok(d) => d
+    Err(e) => fail(e.message())
+  }
+  let freqs = match @spectrum.autofrequency(ds_s.times_s) {
+    Ok(f) => f
+    Err(e) => fail(e.message())
+  }
+  let ls_s = match
+    @spectrum.lomb_scargle(
+      ds_s.times_s,
+      ds_s.values,
+      frequencies_hz=freqs,
+      dy?=ds_s.uncertainties,
+    ) {
+    Ok(r) => r
+    Err(e) => fail(e.message())
+  }
+  let ls_day = match
+    @spectrum.lomb_scargle(
+      ds_day.times_s,
+      ds_day.values,
+      frequencies_hz=freqs,
+      dy?=ds_day.uncertainties,
+    ) {
+    Ok(r) => r
+    Err(e) => fail(e.message())
+  }
+  assert_true(
+    (ls_s.peak_frequency_hz - ls_day.peak_frequency_hz).abs() < 1.0e-13,
+  )
+  assert_true((ls_s.peak_power - ls_day.peak_power).abs() < 1.0e-13)
+
+  // Encode txt_s as UTF-16 BE with FE FF BOM and verify 0.0 exact drift
+  let be_bytes : Array[Byte] = [b'\xFE', b'\xFF']
+  for ch in txt_s {
+    let cp = ch.to_int()
+    be_bytes.push(((cp >> 8) & 0xFF).to_byte())
+    be_bytes.push((cp & 0xFF).to_byte())
+  }
+  let ds_be = match @spectrum.parse_signal_bytes(Bytes::from_array(be_bytes)) {
+    Ok(d) => d
+    Err(e) => fail(e.message())
+  }
+  let ls_be = match
+    @spectrum.lomb_scargle(
+      ds_be.times_s,
+      ds_be.values,
+      frequencies_hz=freqs,
+      dy?=ds_be.uncertainties,
+    ) {
+    Ok(r) => r
+    Err(e) => fail(e.message())
+  }
+  assert_eq(ls_s.peak_power, ls_be.peak_power)
+  assert_eq(ls_s.peak_fap, ls_be.peak_fap)
+}
+
+///|
+test "P0-5 negative control 7: audit_lomb catches tampered time_variance_s2, fap_level_001, and tiny peak_fap" {
+  let (ts, ys, dy) = make_irregular_signal()
+  let clean = match @spectrum.lomb_scargle(ts, ys, dy~) {
+    Ok(r) => r
+    Err(_) => fail("lomb failed")
+  }
+  assert_true(@spectrum.audit_lomb(ts, ys, clean, dy~).certified)
+
+  // Tamper time_variance_s2
+  let bad_tvar : @spectrum.LombResult = {
+    ..clean,
+    time_variance_s2: clean.time_variance_s2 * 0.5,
+  }
+  assert_false(@spectrum.audit_lomb(ts, ys, bad_tvar, dy~).certified)
+
+  // Tamper fap_level_001
+  let bad_001 : @spectrum.LombResult = {
+    ..clean,
+    fap_level_001: clean.fap_level_001 + 0.05,
+  }
+  assert_false(@spectrum.audit_lomb(ts, ys, bad_001, dy~).certified)
+
+  // Tamper tiny peak_fap by many orders of magnitude while still < 1e-10
+  let bad_tiny_fap : @spectrum.LombResult = { ..clean, peak_fap: 5.0e-11, }
+  assert_false(@spectrum.audit_lomb(ts, ys, bad_tiny_fap, dy~).certified)
+}
+
+///|
+test "lomb_scargle: fixed-mean with center_data=true uses dH=1 DOF and passes audit across all 4 normalizations" {
+  let (ts, ys, dy) = make_irregular_signal()
+  let norms : Array[@spectrum.LombNormalization] = [Standard, Model, Log, Psd]
+  for norm in norms {
+    let cfg : @spectrum.LombConfig = {
+      floating_mean: false,
+      center_data: true,
+      normalization: norm,
+    }
+    let res = match @spectrum.lomb_scargle(ts, ys, dy~, config=cfg) {
+      Ok(r) => r
+      Err(e) => fail(e.message())
+    }
+    let cert = @spectrum.audit_lomb(ts, ys, res, dy~, config=cfg)
+    assert_true(cert.certified)
+  }
+}
+
+///|
+test "svg: render_lomb_svg includes Baluev 1% and 0.1% threshold lines and peak marker" {
+  let (ts, ys, dy) = make_irregular_signal()
+  let res = match @spectrum.lomb_scargle(ts, ys, dy~) {
+    Ok(r) => r
+    Err(_) => fail("lomb failed")
+  }
+  let svg = @spectrum.render_lomb_svg("Uneven <Test> & Co", res)
+  assert_true(svg.contains("Uneven &lt;Test&gt; &amp; Co"))
+  assert_true(svg.contains("Baluev FAP 1%"))
+  assert_true(svg.contains("Baluev FAP 0.1%"))
+  assert_true(svg.contains("<circle "))
+}
+
+///|
+test "dpss: large-N (N=256, NW=4.0, K=7) passes independent audit_dpss with tight orthonormality" {
+  let res = match @spectrum.dpss(256, 4.0, k=7) {
+    Ok(r) => r
+    Err(e) => fail(e.message())
+  }
+  assert_eq(res.k, 7)
+  assert_true(res.ratios[0] > 0.99999999)
+  assert_true(@spectrum.audit_dpss(res).certified)
+}

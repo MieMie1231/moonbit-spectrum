@@ -619,6 +619,9 @@ pub fn lomb_scargle(
     }
   }
   let peak_freq = freqs[best_idx]
+  // Subtracting the sample mean via center_data consumes 1 null-hypothesis DOF (d_H = 1),
+  // matching astropy.timeseries.LombScargle(fit_mean=..., center_data=True).
+  let has_mean_dof = config.floating_mean || config.center_data
   let peak_fap = match
     false_alarm_probability(
       best_pow,
@@ -626,7 +629,7 @@ pub fn lomb_scargle(
       times_s.length(),
       time_var,
       normalization=config.normalization,
-      floating_mean=config.floating_mean,
+      floating_mean=has_mean_dof,
     ) {
     Err(e) => return Err(e)
     Ok(v) => v
@@ -638,7 +641,7 @@ pub fn lomb_scargle(
       times_s.length(),
       time_var,
       normalization=config.normalization,
-      floating_mean=config.floating_mean,
+      floating_mean=has_mean_dof,
     ) {
     Err(e) => return Err(e)
     Ok(v) => v
@@ -650,7 +653,7 @@ pub fn lomb_scargle(
       times_s.length(),
       time_var,
       normalization=config.normalization,
-      floating_mean=config.floating_mean,
+      floating_mean=has_mean_dof,
     ) {
     Err(e) => return Err(e)
     Ok(v) => v

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""35 subprocess CLI contract tests for tools/spectrum.cjs."""
+"""40 subprocess CLI contract tests for tools/spectrum.cjs."""
 
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def main() -> int:
 
     # 2. --version
     cp = run_cli(["--version"])
-    check("version_flag", cp.returncode == 0 and b"0.1.0" in cp.stdout)
+    check("version_flag", cp.returncode == 0 and b"0.1.1" in cp.stdout)
 
     # 3. unknown command -> exit 2
     cp = run_cli(["nonexistent-cmd"])
@@ -286,7 +286,69 @@ def main() -> int:
             cp_col.returncode == 2 and out_json.read_bytes() == orig_bytes,
         )
 
-    print(f"PASS: all {passed}/35 CLI subprocess contract tests passed.")
+        # 36. non-positive numeric CLI flags fail closed with exit 2 (never silently default)
+        bad_flag_cmds = [
+            ["burg", str(EX / "ar4_process.csv"), "--order", "0"],
+            ["burg", str(EX / "ar4_process.csv"), "--order", "-3"],
+            ["lomb", str(EX / "irregular_gapped_s.csv"), "--fmin", "-1"],
+            ["lomb", str(EX / "irregular_gapped_s.csv"), "--fmax", "0"],
+            ["multitaper", str(EX / "red_noise_line.csv"), "--k", "0"],
+        ]
+        check(
+            "fail_closed_non_positive_cli_flags",
+            all(run_cli(cmd).returncode == 2 for cmd in bad_flag_cmds),
+        )
+
+        # 37. diff unit invariance: s vs day (# TIME_UNIT: day) -> exit 0, drift < 1e-12
+        day_lines = ["# NAME: irregular_gapped_day", "# TIME_UNIT: day", "t,y,dy"]
+        for raw in (EX / "irregular_gapped_s.csv").read_text("utf-8").splitlines():
+            s = raw.strip()
+            if not s or s.startswith("#") or s.startswith("t,"):
+                continue
+            a, b, c = [float(x) for x in s.split(",")]
+            day_lines.append(f"{a / 86400.0:.17g},{b:.17g},{c:.17g}")
+        day_csv = tdir / "irregular_gapped_day.csv"
+        day_csv.write_text("\n".join(day_lines) + "\n", encoding="utf-8")
+        cp_day = run_cli(["diff", str(EX / "irregular_gapped_s.csv"), str(day_csv)])
+        d_day = json.loads(cp_day.stdout.decode("utf-8"))
+        check(
+            "diff_unit_invariance_s_vs_day",
+            cp_day.returncode == 0 and d_day["passed"] is True and d_day["max_drift"] < 1e-12,
+        )
+
+        # 38. diff encoding invariance: UTF-8 vs UTF-16 BE BOM -> exit 0, drift == 0.0
+        u16be_csv = tdir / "irregular_gapped_utf16be.csv"
+        u16be_csv.write_bytes(b"\xfe\xff" + (EX / "irregular_gapped_s.csv").read_text("utf-8").encode("utf-16-be"))
+        cp_be = run_cli(["diff", str(EX / "irregular_gapped_s.csv"), str(u16be_csv)])
+        d_be = json.loads(cp_be.stdout.decode("utf-8"))
+        check(
+            "diff_encoding_invariance_utf16be",
+            cp_be.returncode == 0 and d_be["passed"] is True and d_be["max_drift"] == 0.0,
+        )
+
+        # 39. auto-order MUSIC & TLS-ESPRIT (omitting --signal-dim exercises Wax-Kailath MDL)
+        cp_auto_es = run_cli(["esprit", str(EX / "rayleigh_twin.csv"), "--subspace-dim", "20"])
+        d_auto_es = json.loads(cp_auto_es.stdout.decode("utf-8"))
+        check(
+            "esprit_auto_mdl_order",
+            cp_auto_es.returncode == 0
+            and len(d_auto_es["frequencies_hz"]) >= 2
+            and any(abs(f - 10.0) < 0.05 for f in d_auto_es["frequencies_hz"])
+            and any(abs(f - 10.55) < 0.05 for f in d_auto_es["frequencies_hz"]),
+        )
+
+        # 40. render-html on uneven CSV escapes title HTML and includes Baluev 1% & 0.1% SVG lines
+        cp_uhtml = run_cli(["render-html", str(EX / "irregular_gapped_s.csv"), "--title", "Gapped <A & B>"])
+        uhtml = cp_uhtml.stdout.decode("utf-8")
+        check(
+            "render_html_uneven_escaped_and_fap_lines",
+            cp_uhtml.returncode == 0
+            and "Gapped &lt;A &amp; B&gt;" in uhtml
+            and "Baluev FAP 1%" in uhtml
+            and "Baluev FAP 0.1%" in uhtml,
+        )
+
+    print(f"PASS: all {passed}/40 CLI subprocess contract tests passed.")
     return 0
 
 

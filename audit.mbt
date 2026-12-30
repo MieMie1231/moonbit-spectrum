@@ -197,48 +197,85 @@ pub fn audit_lomb(
     detail: "best-fit sinusoid coefficients and weighted SSE reduction match periodogram power",
   })
 
-  // Independent Baluev FAP & threshold level consistency
-  let mut fap_err = 1.0e9
-  let mut lvl_err = 1.0e9
-  let mut fap_detail = "Baluev analytical FAP and 1% threshold level are mutually consistent"
-  match
-    false_alarm_probability(
-      result.peak_power,
-      max_f,
-      times_s.length(),
-      result.time_variance_s2,
-      normalization=result.normalization,
-      floating_mean=result.floating_mean,
-    ) {
-    Err(err) => fap_detail = "FAP recomputation failed: \{err.message()}"
-    Ok(fap_recomp) => {
-      fap_err = (result.peak_fap - fap_recomp).abs()
+  // Independent Baluev FAP & threshold level consistency using recomputed time variance
+  let mut fap_rel_err = 1.0e9
+  let mut lvl01_err = 1.0e9
+  let mut lvl001_err = 1.0e9
+  let mut meta_err = 1.0e9
+  let mut fap_detail = "Baluev analytical FAP, 1%/0.1% threshold levels, and time variance are mutually consistent"
+  let has_mean_dof = cfg.floating_mean || cfg.center_data
+  match validate_lomb_inputs(times_s, values, dy) {
+    Err(err) => fap_detail = "input validation failed: \{err.message()}"
+    Ok((_, _, true_t_var)) => {
+      let tvar_rel = (result.time_variance_s2 - true_t_var).abs() /
+        (true_t_var.abs() + 1.0e-30)
+      let fmax_rel = (result.max_frequency_hz - max_f).abs() /
+        (max_f.abs() + 1.0e-30)
+      meta_err = if tvar_rel > fmax_rel { tvar_rel } else { fmax_rel }
       match
         false_alarm_probability(
-          result.fap_level_01,
+          result.peak_power,
           max_f,
           times_s.length(),
-          result.time_variance_s2,
+          true_t_var,
           normalization=result.normalization,
-          floating_mean=result.floating_mean,
+          floating_mean=has_mean_dof,
         ) {
-        Err(err) =>
-          fap_detail = "FAP 1% level verification failed: \{err.message()}"
-        Ok(fap_at_01) => lvl_err = (fap_at_01 - 0.01).abs()
+        Err(err) => fap_detail = "FAP recomputation failed: \{err.message()}"
+        Ok(fap_recomp) => {
+          fap_rel_err = if fap_recomp > 1.0e-300 {
+            (result.peak_fap - fap_recomp).abs() / fap_recomp
+          } else {
+            result.peak_fap.abs()
+          }
+          match
+            false_alarm_probability(
+              result.fap_level_01,
+              max_f,
+              times_s.length(),
+              true_t_var,
+              normalization=result.normalization,
+              floating_mean=has_mean_dof,
+            ) {
+            Err(err) =>
+              fap_detail = "FAP 1% level verification failed: \{err.message()}"
+            Ok(fap_at_01) => lvl01_err = (fap_at_01 - 0.01).abs()
+          }
+          match
+            false_alarm_probability(
+              result.fap_level_001,
+              max_f,
+              times_s.length(),
+              true_t_var,
+              normalization=result.normalization,
+              floating_mean=has_mean_dof,
+            ) {
+            Err(err) =>
+              fap_detail = "FAP 0.1% level verification failed: \{err.message()}"
+            Ok(fap_at_001) => lvl001_err = (fap_at_001 - 0.001).abs()
+          }
+        }
       }
+    }
+  }
+  let worst_fap = {
+    let m1 = if fap_rel_err > meta_err { fap_rel_err } else { meta_err }
+    let m2 = if lvl01_err > lvl001_err { lvl01_err } else { lvl001_err }
+    if m1 > m2 {
+      m1
+    } else {
+      m2
     }
   }
   checks.push({
     name: "baluev_fap_consistency",
-    passed: fap_err <= 1.0e-10 &&
-    lvl_err <= 1.0e-6 &&
+    passed: fap_rel_err <= 1.0e-8 &&
+    meta_err <= 1.0e-10 &&
+    lvl01_err <= 1.0e-6 &&
+    lvl001_err <= 1.0e-6 &&
     result.peak_fap >= 0.0 &&
     result.peak_fap <= 1.0,
-    measured: if fap_err > lvl_err {
-      fap_err
-    } else {
-      lvl_err
-    },
+    measured: worst_fap,
     tolerance: 1.0e-6,
     detail: fap_detail,
   })

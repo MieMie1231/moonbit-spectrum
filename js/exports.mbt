@@ -1,4 +1,20 @@
 ///|
+fn esc_html(s : String) -> String {
+  let buf = StringBuilder()
+  for ch in s {
+    match ch {
+      '&' => buf.write_string("&amp;")
+      '<' => buf.write_string("&lt;")
+      '>' => buf.write_string("&gt;")
+      '"' => buf.write_string("&quot;")
+      '\'' => buf.write_string("&#39;")
+      other => buf.write_char(other)
+    }
+  }
+  buf.to_string()
+}
+
+///|
 fn esc(s : String) -> String {
   let buf = StringBuilder()
   buf.write_char('"')
@@ -574,7 +590,13 @@ pub fn cli_render_svg_bytes(raw : Bytes, title : String) -> String {
     Some(v) => v
     None => return ok_text(@spectrum.render_lomb_svg(label, lomb))
   }
-  let mtm = match @spectrum.multitaper_psd(ds.values, fs, nw=3.5, k=5) {
+  let n_sig = ds.values.length()
+  if n_sig < 12 {
+    return ok_text(@spectrum.render_lomb_svg(label, lomb))
+  }
+  let mtm_nw = if n_sig >= 16 { 3.5 } else { 2.0 }
+  let mtm_k = if n_sig >= 16 { 5 } else { 3 }
+  let mtm = match @spectrum.multitaper_psd(ds.values, fs, nw=mtm_nw, k=mtm_k) {
     Err(e) => return err_json(2, e.message())
     Ok(r) => r
   }
@@ -621,17 +643,22 @@ pub fn cli_render_html_bytes(raw : Bytes, title : String) -> String {
     lomb,
     dy?=ds.uncertainties,
   )
-  if !ds.is_uniform {
+  if !ds.is_uniform || ds.values.length() < 12 {
     let svg = @spectrum.render_lomb_svg(label, lomb)
     let badge = if c_lomb.certified { "CERTIFIED" } else { "FAILED" }
-    let html = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"/><title>\{label}</title></head><body><h1>\{label}</h1><p>Lomb-Scargle Audit: \{badge} (\{c_lomb.summary})</p>\{svg}</body></html>\n"
+    let safe_label = esc_html(label)
+    let safe_summary = esc_html(c_lomb.summary)
+    let html = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"/><title>\{safe_label}</title></head><body><h1>\{safe_label}</h1><p>Lomb-Scargle Audit: \{badge} (\{safe_summary})</p>\{svg}</body></html>\n"
     return ok_text(html)
   }
   let fs = match ds.sample_rate_hz {
     Some(v) => v
     None => return err_json(2, "missing sample rate")
   }
-  let mtm = match @spectrum.multitaper_psd(ds.values, fs, nw=3.5, k=5) {
+  let n_sig = ds.values.length()
+  let mtm_nw = if n_sig >= 16 { 3.5 } else { 2.0 }
+  let mtm_k = if n_sig >= 16 { 5 } else { 3 }
+  let mtm = match @spectrum.multitaper_psd(ds.values, fs, nw=mtm_nw, k=mtm_k) {
     Err(e) => return err_json(2, e.message())
     Ok(r) => r
   }

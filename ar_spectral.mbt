@@ -179,6 +179,13 @@ pub fn ar_yule_walker(
       )
     }
     let km = -acc / e_var
+    if km.abs() >= 1.0 {
+      return Err(
+        NumericalError(
+          "Yule-Walker reflection coefficient |k_\{m}| = \{km.abs()} reached unit boundary",
+        ),
+      )
+    }
     refl[m - 1] = km
     let prev_a = a.copy()
     a[m - 1] = km
@@ -395,6 +402,14 @@ pub fn ar_psd_at(
   frequency_hz : Double,
   one_sided~ : Bool = true,
 ) -> Result[Double, SpectrumError] {
+  if model.sample_rate_hz.is_nan() ||
+    model.sample_rate_hz.is_inf() ||
+    model.sample_rate_hz <= 0.0 ||
+    model.variance.is_nan() ||
+    model.variance.is_inf() ||
+    model.variance < 0.0 {
+    return Err(InvalidInput("AR model has invalid sample_rate_hz or variance"))
+  }
   if frequency_hz.is_nan() ||
     frequency_hz.is_inf() ||
     frequency_hz < 0.0 ||

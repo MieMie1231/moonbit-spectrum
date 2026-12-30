@@ -6,7 +6,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 
 const MAX_INPUT_BYTES = 16 * 1024 * 1024;
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 
 function loadMoonLib() {
   const repoRoot = path.resolve(__dirname, "..");
@@ -71,7 +71,7 @@ function printHelp() {
   process.stdout.write(text + "\n");
 }
 
-function parseNumberFlag(name, raw, isInt) {
+function parseNumberFlag(name, raw, isInt, requirePositive) {
   if (raw === undefined || raw === null || raw === "") {
     fail(2, `missing value for flag ${name}`);
   }
@@ -81,6 +81,9 @@ function parseNumberFlag(name, raw, isInt) {
   }
   if (isInt && !Number.isInteger(n)) {
     fail(2, `flag ${name} requires an integer, got: ${raw}`);
+  }
+  if (requirePositive && n <= 0) {
+    fail(2, `flag ${name} must be strictly positive, got: ${raw}`);
   }
   return n;
 }
@@ -345,19 +348,19 @@ function main() {
       const floatingMean = !flags["--fixed-mean"];
       const spp =
         flags["--samples-per-peak"] !== undefined
-          ? parseNumberFlag("--samples-per-peak", flags["--samples-per-peak"], false)
+          ? parseNumberFlag("--samples-per-peak", flags["--samples-per-peak"], false, true)
           : 5.0;
       const nyq =
         flags["--nyquist-factor"] !== undefined
-          ? parseNumberFlag("--nyquist-factor", flags["--nyquist-factor"], false)
+          ? parseNumberFlag("--nyquist-factor", flags["--nyquist-factor"], false, true)
           : 5.0;
       const fmin =
         flags["--fmin"] !== undefined
-          ? parseNumberFlag("--fmin", flags["--fmin"], false)
+          ? parseNumberFlag("--fmin", flags["--fmin"], false, true)
           : -1.0;
       const fmax =
         flags["--fmax"] !== undefined
-          ? parseNumberFlag("--fmax", flags["--fmax"], false)
+          ? parseNumberFlag("--fmax", flags["--fmax"], false, true)
           : -1.0;
       const out = lib.cli_lomb_bytes(raw, norm, floatingMean, spp, nyq, fmin, fmax);
       handleMoonResponse(out, flags, false);
@@ -367,11 +370,11 @@ function main() {
       if (positionals.length > 0 || flags["--stdin"]) {
         fail(2, "dpss takes --n, --nw, and optional --k (no CSV input)");
       }
-      const n = parseNumberFlag("--n", flags["--n"], true);
-      const nw = parseNumberFlag("--nw", flags["--nw"], false);
+      const n = parseNumberFlag("--n", flags["--n"], true, true);
+      const nw = parseNumberFlag("--nw", flags["--nw"], false, true);
       const k =
         flags["--k"] !== undefined
-          ? parseNumberFlag("--k", flags["--k"], true)
+          ? parseNumberFlag("--k", flags["--k"], true, true)
           : -1;
       const out = lib.cli_dpss(n, nw, k);
       handleMoonResponse(out, flags, false);
@@ -381,15 +384,15 @@ function main() {
       const raw = loadSingleInputBytes(positionals, flags);
       const nw =
         flags["--nw"] !== undefined
-          ? parseNumberFlag("--nw", flags["--nw"], false)
+          ? parseNumberFlag("--nw", flags["--nw"], false, true)
           : 3.5;
       const k =
         flags["--k"] !== undefined
-          ? parseNumberFlag("--k", flags["--k"], true)
+          ? parseNumberFlag("--k", flags["--k"], true, true)
           : -1;
       const nfft =
         flags["--nfft"] !== undefined
-          ? parseNumberFlag("--nfft", flags["--nfft"], true)
+          ? parseNumberFlag("--nfft", flags["--nfft"], true, true)
           : -1;
       const weighting = flags["--weighting"] || "adaptive";
       const ftest = Boolean(flags["--ftest"]);
@@ -403,16 +406,16 @@ function main() {
       const raw = loadSingleInputBytes(positionals, flags);
       const order =
         flags["--order"] !== undefined
-          ? parseNumberFlag("--order", flags["--order"], true)
+          ? parseNumberFlag("--order", flags["--order"], true, true)
           : 4;
       const autoCrit = flags["--auto-order"] || "";
       const maxOrder =
         flags["--max-order"] !== undefined
-          ? parseNumberFlag("--max-order", flags["--max-order"], true)
+          ? parseNumberFlag("--max-order", flags["--max-order"], true, true)
           : 12;
       const nfft =
         flags["--nfft"] !== undefined
-          ? parseNumberFlag("--nfft", flags["--nfft"], true)
+          ? parseNumberFlag("--nfft", flags["--nfft"], true, true)
           : 512;
       const out = lib.cli_ar_bytes(raw, cmd, order, autoCrit, maxOrder, nfft);
       handleMoonResponse(out, flags, false);
@@ -422,15 +425,15 @@ function main() {
       const raw = loadSingleInputBytes(positionals, flags);
       const sigDim =
         flags["--signal-dim"] !== undefined
-          ? parseNumberFlag("--signal-dim", flags["--signal-dim"], true)
+          ? parseNumberFlag("--signal-dim", flags["--signal-dim"], true, true)
           : -1;
       const subDim =
         flags["--subspace-dim"] !== undefined
-          ? parseNumberFlag("--subspace-dim", flags["--subspace-dim"], true)
+          ? parseNumberFlag("--subspace-dim", flags["--subspace-dim"], true, true)
           : -1;
       const nfft =
         flags["--nfft"] !== undefined
-          ? parseNumberFlag("--nfft", flags["--nfft"], true)
+          ? parseNumberFlag("--nfft", flags["--nfft"], true, true)
           : 2048;
       const out = lib.cli_music_bytes(raw, sigDim, subDim, nfft);
       handleMoonResponse(out, flags, false);
@@ -440,11 +443,11 @@ function main() {
       const raw = loadSingleInputBytes(positionals, flags);
       const sigDim =
         flags["--signal-dim"] !== undefined
-          ? parseNumberFlag("--signal-dim", flags["--signal-dim"], true)
+          ? parseNumberFlag("--signal-dim", flags["--signal-dim"], true, true)
           : -1;
       const subDim =
         flags["--subspace-dim"] !== undefined
-          ? parseNumberFlag("--subspace-dim", flags["--subspace-dim"], true)
+          ? parseNumberFlag("--subspace-dim", flags["--subspace-dim"], true, true)
           : -1;
       const out = lib.cli_esprit_bytes(raw, sigDim, subDim);
       handleMoonResponse(out, flags, false);
@@ -454,7 +457,7 @@ function main() {
       const raw = loadSingleInputBytes(positionals, flags);
       const order =
         flags["--order"] !== undefined
-          ? parseNumberFlag("--order", flags["--order"], true)
+          ? parseNumberFlag("--order", flags["--order"], true, true)
           : 4;
       const out = lib.cli_prony_bytes(raw, order);
       handleMoonResponse(out, flags, false);
@@ -465,19 +468,19 @@ function main() {
       const mode = flags["--mode"] || "auto";
       const order =
         flags["--order"] !== undefined
-          ? parseNumberFlag("--order", flags["--order"], true)
+          ? parseNumberFlag("--order", flags["--order"], true, true)
           : 4;
       const nw =
         flags["--nw"] !== undefined
-          ? parseNumberFlag("--nw", flags["--nw"], false)
+          ? parseNumberFlag("--nw", flags["--nw"], false, true)
           : 3.5;
       const k =
         flags["--k"] !== undefined
-          ? parseNumberFlag("--k", flags["--k"], true)
+          ? parseNumberFlag("--k", flags["--k"], true, true)
           : -1;
       const sigDim =
         flags["--signal-dim"] !== undefined
-          ? parseNumberFlag("--signal-dim", flags["--signal-dim"], true)
+          ? parseNumberFlag("--signal-dim", flags["--signal-dim"], true, true)
           : 4;
       const out = lib.cli_audit_bytes(raw, mode, order, nw, k, sigDim);
       handleMoonResponse(out, flags, false);
@@ -491,7 +494,7 @@ function main() {
       const rawB = readFileBytesStrict(positionals[1]);
       const tol =
         flags["--tol"] !== undefined
-          ? parseNumberFlag("--tol", flags["--tol"], false)
+          ? parseNumberFlag("--tol", flags["--tol"], false, false)
           : 1.0e-9;
       const out = lib.cli_diff_bytes(rawA, rawB, tol);
       handleMoonResponse(out, flags, false);
