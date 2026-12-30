@@ -10,7 +10,7 @@ Clean-room spectral analysis library and CLI in pure MoonBit targeting **`js`**,
 - **Subspace Super-Resolution & Damped-Exponential Decomposition** (`subspace.mbt`): **MUSIC** pseudospectrum, gridless **TLS-ESPRIT** (resolving twin sinusoids closer than the Fourier Rayleigh `1/T` limit to `< 1e-12 Hz`), **Wax-Kailath MDL / AIC** automatic signal-subspace order estimation, and **Prony's method** recovering both frequencies and exponential damping factors.
 - **Fail-Closed Encoding, Physical-Unit Invariance, Independent Audits & Offline Visuals** (`encoding.mbt`, `parser.mbt`, `audit.mbt`, `svg.mbt`, `report.mbt`): Pure-MoonBit strict `Bytes` decoder (UTF-8, UTF-8 BOM, UTF-16 LE/BE BOM), `# TIME_UNIT: s | ms | day` scaling invariance, independent fail-closed mathematical audit certificates, offline multi-panel SVG, and self-contained HTML5 dashboards.
 
-> **Publication Status Notice**: `MieMie1231/spectrum@0.1.0` is prepared for `mooncakes.io` publication and has **not** yet been published. Use the local clone / `moon.work` workflow in [Quickstart](#quickstart) until live publication is announced.
+> **Live on Mooncakes**: `MieMie1231/spectrum@0.1.0` is published on [mooncakes.io](https://mooncakes.io/docs/MieMie1231/spectrum) (`moon add MieMie1231/spectrum@0.1.0`) and verified green on GitHub Actions CI ([Run 52664502845](https://github.com/MieMie1231/moonbit-spectrum/actions/runs/52664502845), `moonc v1.0.0-rc3`).
 
 ---
 

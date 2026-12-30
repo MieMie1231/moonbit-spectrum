@@ -3,7 +3,7 @@
 ## 基本信息
 - 项目名称：moonbit-spectrum：纯 MoonBit 谱估计与超分辨频谱分析基础库（`MieMie1231/spectrum@0.1.0`）
 - 参赛者：MieMie1231（https://github.com/MieMie1231）
-- GitHub 仓库链接：https://github.com/MieMie1231/moonbit-spectrum（13 个有效 commits）
+- GitHub 仓库链接：https://github.com/MieMie1231/moonbit-spectrum（15 个有效 commits，CI Run 52664502845 全绿）
 - 项目方向：MoonBit 科学计算基础库 / 信号处理基础设施
 - 是否为移植项目：是（洁净室移植 `cokelaer/spectrum` 与 `astropy.timeseries.LombScargle`）
 
@@ -17,7 +17,7 @@
 ## 预期使用场景
 1. **浏览器 Wasm-GC 离线频谱工具**：前端开发者编译为 `wasm-gc`，本地解析含缺口 CSV（支持 UTF-8/UTF-16 BOM 与 `s`/`ms`/`day` 单位），输出 Lomb-Scargle 周期图、Baluev 1%/0.1% 阈值线与 SVG。
 2. **CLI 批处理与 CI 门禁**：工程师通过 `tools/spectrum.cjs`（`--stdin`、16 MiB 上限、`--out --exclusive` 及 `0`/`2`/`3` 退出码）自动运行 `burg`、`prony`、`audit` 与 `diff` 单位不变性核验，阻断损坏数据。
-3. **下游 MoonBit 应用依赖库**：后端与边缘开发者引入 `MieMie1231/spectrum`（见 `examples/public_consumer`），调用 `multitaper_psd`、`thomson_f_test`、`esprit_frequencies` 构建谐波告警与阻尼模态识别服务。
+3. **下游 MoonBit 应用依赖库**：后端与边缘开发者通过 `moon add MieMie1231/spectrum@0.1.0` 引入（见 `examples/public_consumer`），调用 `multitaper_psd`、`thomson_f_test`、`esprit_frequencies` 构建谐波告警与阻尼模态识别服务。
 
 ## 核心功能范围
 - 失败关闭字节解码与 CSV 解析 `parse_signal_bytes`/`parse_signal_csv`，支持 UTF-8/UTF-16 BOM、`# TIME_UNIT: s|ms|day` 与 `# FS:` 校验；
@@ -38,4 +38,4 @@
 - 采用 MoonBit 1.0 `moon.mod`/`moon.pkg` 与 `Result[T, SpectrumError]`，零 NumPy/SciPy/C/Fortran 依赖；
 - 纯 MoonBit 实现 Sturm 三对角、Jacobi 特征值/SVD、Householder QR 与 Francis QR（三后端漂移 `1.78e-15`）；
 - 剥离 `matplotlib` 桌面绘图，改为离线 SVG/HTML5、严格字节解码、单位不变性 diff 与审计证书；
-- 以 MoonBit API、JSON 与 `tools/spectrum.cjs` CLI 交付（模块名 `MieMie1231/spectrum@0.1.0`，待完成 `mooncakes.io` 线上发布与验证）。
+- 以 MoonBit API、JSON 与 `tools/spectrum.cjs` CLI 交付，已正式发布至 `mooncakes.io`（https://mooncakes.io/docs/MieMie1231/spectrum ，`MieMie1231/spectrum@0.1.0`）。
