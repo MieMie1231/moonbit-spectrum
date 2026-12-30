@@ -10,7 +10,7 @@ Clean-room spectral analysis library and CLI in pure MoonBit targeting **`js`**,
 - **Subspace Super-Resolution & Damped-Exponential Decomposition** (`subspace.mbt`): **MUSIC** pseudospectrum, gridless **TLS-ESPRIT** (resolving twin sinusoids closer than the Fourier Rayleigh `1/T` limit to `< 1e-12 Hz`), **Wax-Kailath MDL / AIC** automatic signal-subspace order estimation, and **Prony's method** recovering both frequencies and exponential damping factors.
 - **Fail-Closed Encoding, Physical-Unit Invariance, Independent Audits & Offline Visuals** (`encoding.mbt`, `parser.mbt`, `audit.mbt`, `svg.mbt`, `report.mbt`): Pure-MoonBit strict `Bytes` decoder (UTF-8, UTF-8 BOM, UTF-16 LE/BE BOM), `# TIME_UNIT: s | ms | day` scaling invariance, independent fail-closed mathematical audit certificates, offline multi-panel SVG, and self-contained HTML5 dashboards.
 
-> **Live on Mooncakes**: `MieMie1231/spectrum` is published on [mooncakes.io](https://mooncakes.io/docs/MieMie1231/spectrum) (`moon add MieMie1231/spectrum`), targeting `moonc v1.0.0-rc3` across `js`, `wasm-gc`, and `native`.
+> **Live on Mooncakes**: `MieMie1231/spectrum@0.1.1` is published on [mooncakes.io](https://mooncakes.io/docs/MieMie1231/spectrum) (`moon add MieMie1231/spectrum@0.1.1`) and verified green across all 11 CI gates ([Run 52666537336](https://github.com/MieMie1231/moonbit-spectrum/actions/runs/52666537336), `moonc v1.0.0-rc3`, incl. strict Astropy + `cokelaer/spectrum` oracles).
 
 ---
 

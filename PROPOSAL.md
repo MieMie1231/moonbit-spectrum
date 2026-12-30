@@ -3,7 +3,7 @@
 ## 基本信息
 - 项目名称：moonbit-spectrum：纯 MoonBit 谱估计与超分辨频谱分析基础库（`MieMie1231/spectrum@0.1.1`）
 - 参赛者：MieMie1231（https://github.com/MieMie1231）
-- GitHub 仓库链接：https://github.com/MieMie1231/moonbit-spectrum（17 个有效 commits，CI 全绿）
+- GitHub 仓库链接：https://github.com/MieMie1231/moonbit-spectrum（18 个有效 commits，CI Run 52666537336 全绿）
 - 项目方向：MoonBit 科学计算基础库 / 信号处理基础设施
 - 是否为移植项目：是（洁净室移植 `cokelaer/spectrum` 与 `astropy.timeseries.LombScargle`）
 
