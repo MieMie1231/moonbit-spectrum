@@ -426,32 +426,49 @@ pub fn false_alarm_probability(
     return Ok(1.0)
   }
   let w_eff = max_frequency_hz * (4.0 * pi * time_variance_s2).sqrt()
+  let nh_d = nh.to_double()
+  let nk_d = nk.to_double()
   let (p_single, tau) = match normalization {
     Psd => {
       let ez = @math.exp(-power)
       (ez, w_eff * power.sqrt() * ez)
     }
-    Standard | Model | Log => {
-      let z1 = match normalization {
-        Standard => power
-        Model => power / (1.0 + power)
-        Log => -@math.expm1(-power)
-        Psd => power
-      }
-      if z1 >= 1.0 {
+    Standard => {
+      if power >= 1.0 {
         return Ok(0.0)
       }
-      let one_minus_z = 1.0 - z1
-      let nh_d = nh.to_double()
-      let nk_d = nk.to_double()
+      let one_minus_z = 1.0 - power
       let p_s = @math.pow(one_minus_z, 0.5 * nk_d)
       let gamma_ratio = @math.exp(
         ln_gamma(0.5 * nh_d) - ln_gamma(0.5 * (nh_d - 1.0)),
       )
       let tau_val = gamma_ratio *
         w_eff *
-        @math.pow(one_minus_z, 0.5 * (nh_d - 3.0)) *
-        z1.sqrt()
+        @math.pow(one_minus_z, 0.5 * (nk_d - 1.0)) *
+        power.sqrt()
+      (p_s, tau_val)
+    }
+    Model => {
+      // Baluev (2008) Table 1 z_2 normalization: gamma(N_K) * W * (1 + Z)^(-N_K/2) * sqrt(N_K * Z / 2)
+      let one_plus_z = 1.0 + power
+      let p_s = @math.pow(one_plus_z, -0.5 * nk_d)
+      let gamma_ratio = @math.exp(
+        ln_gamma(0.5 * nk_d) - ln_gamma(0.5 * (nk_d - 1.0)),
+      )
+      let tau_val = gamma_ratio * w_eff * p_s * power.sqrt()
+      (p_s, tau_val)
+    }
+    Log => {
+      // Baluev (2008) Table 1 z_3 normalization written overflow-free via exp(-0.5*(N_K-1)*Z) * sqrt(-expm1(-Z))
+      let p_s = @math.exp(-0.5 * nk_d * power)
+      let gamma_ratio = @math.exp(
+        ln_gamma(0.5 * nk_d) - ln_gamma(0.5 * (nk_d - 1.0)),
+      )
+      let one_minus_emz = -@math.expm1(-power)
+      let tau_val = gamma_ratio *
+        w_eff *
+        @math.exp(-0.5 * (nk_d - 1.0) * power) *
+        one_minus_emz.sqrt()
       (p_s, tau_val)
     }
   }
@@ -530,13 +547,19 @@ pub fn false_alarm_level(
         if mid == lo || mid == hi {
           break
         }
+        let probe = match normalization {
+          Standard => mid
+          Model => mid / (1.0 - mid)
+          Log => -@math.ln_1p(-mid)
+          Psd => mid
+        }
         match
           false_alarm_probability(
-            mid,
+            probe,
             max_frequency_hz,
             sample_count,
             time_variance_s2,
-            normalization=Standard,
+            normalization~,
             floating_mean~,
           ) {
           Err(e) => return Err(e)
