@@ -1,6 +1,6 @@
 # Validation, Numerical Accuracy & Benchmarks (`VALIDATION.md`)
 
-All measurements below were recorded directly against `moonbit-spectrum` (`MieMie1231/spectrum@0.1.0`) on the exact verification toolchain listed in §1.
+All measurements below were recorded directly against `moonbit-spectrum` (`MieMie1231/spectrum@0.1.1`) on the exact verification toolchain listed in §1.
 
 ---
 
@@ -40,7 +40,18 @@ Every core numerical algorithm is cross-validated end-to-end against an independ
 | Oracle 7 | Physical-Unit Invariance (`s` vs `ms`) | `irregular_gapped_s.csv` vs `irregular_gapped_ms.csv` | **`8.778e-15`** | `< 1e-13` | **PASS** |
 | Oracle 7 | Encoding Invariance (`UTF-8` vs `UTF-16 LE BOM`) | `irregular_gapped_s.csv` vs `irregular_gapped_utf16le.csv` | **`0.000e+00`** | `== 0.0` | **PASS** |
 
-An additional upstream cross-verifier (`verification/verify_astropy.py`, verified syntax-clean locally via `python -m py_compile` and run with `--strict` in GitHub Actions CI) validates `lomb_scargle`, `false_alarm_probability`, and `false_alarm_level` across all 4 normalizations directly against `astropy.timeseries.LombScargle`.
+### Upstream Dual-Authority Oracle Parity (`verification/verify_astropy.py --strict`)
+
+Direct cross-verification against both upstream reference libraries (`astropy 8.0.3` and `cokelaer/spectrum 0.10.0`), executed offline and enforced in GitHub Actions CI:
+
+| Upstream Library | Routine / Mode | Power / Coeff / Taper Drift | FAP / Variance / Ratio Drift | 1% FAL / Reflection Drift | Result |
+|---|---|---|---|---|---|
+| `astropy.timeseries.LombScargle` | Floating-Mean (`standard` / `model` / `log` / `psd`) | `1.45e-15` – `4.48e-15` | `0.00e+00` – `8.57e-14` | `9.14e-16` – `1.52e-14` | **PASS** |
+| `astropy.timeseries.LombScargle` | Fixed-Mean (`standard` / `model` / `log` / `psd`) | `1.43e-15` – `3.55e-15` | `0.00e+00` – `8.55e-14` | `9.14e-16` – `1.52e-14` | **PASS** |
+| `cokelaer/spectrum` | `arburg` (`ar4_process.csv`, `p=4`) | **`1.332e-15`** | **`1.332e-15`** | **`6.661e-16`** | **PASS** |
+| `cokelaer/spectrum` | `aryule` (`ar4_process.csv`, `p=4`, biased) | **`0.000e+00`** | **`0.000e+00`** | **`0.000e+00`** | **PASS** |
+| `cokelaer/spectrum` | `modcovar` (`ar4_process.csv`, `p=4`) | **`1.776e-15`** | **`4.441e-16`** | — | **PASS** |
+| `cokelaer/spectrum` | `dpss` (`N=64, NW=3.5, K=5`) | **`3.537e-13`** | **`6.661e-16`** | — | **PASS** |
 
 ---
 
@@ -66,16 +77,16 @@ Measured as 5-run wall-clock median (including runtime/process startup, after 1 
 | Static Safety Scan (all 21 non-test `.mbt` files) | **0 violations** | 0 `.unwrap()`, 0 `panic()`, 0 `abort()`, 0 `todo()`, 0 `Err(_) => ()`, 0 `_ => ()` |
 | `moon fmt --check` & `.mbti` diff check | **PASS** | `// Generated file, DON'T EDIT IT` (`moonc v1.0.0-rc3`) |
 | `moon check --target all --deny-warn` | **PASS** | 0 warnings, 0 errors across `js`, `wasm-gc`, `native` |
-| `moon test --deny-warn` × 3 backends | **65 / 65 × 3 = 195 PASS** | 4 `linalg_wbtest.mbt` + 55 `spectrum_test.mbt` + 6 `README.mbt.md` `mbt check` doc-tests |
-| `tools/ci-consumers.py` CLI Contracts | **35 / 35 PASS** | Exit codes `0`/`2`/`3`, `--stdin`, UTF-16 LE/BE BOM, 16 MiB cap, `--out --exclusive`, non-ASCII/space paths, cross-CWD |
+| `moon test --deny-warn` × 3 backends | **73 / 73 × 3 = 219 PASS** | 4 `linalg_wbtest.mbt` + 63 `spectrum_test.mbt` + 6 `README.mbt.md` `mbt check` doc-tests |
+| `tools/ci-consumers.py` CLI Contracts | **40 / 40 PASS** | Exit codes `0`/`2`/`3`, `--stdin`, UTF-16 LE/BE BOM, `s`/`ms`/`day` diff, 16 MiB cap, `--out --exclusive`, auto-MDL, strict non-positive flag rejection, HTML escaping |
 | `tools/ci-public-consumer.py` External Consumer | **3 / 3 Backends PASS** | `examples/public_consumer/` verified bit-identical across `js`, `wasm-gc`, `native` |
 | `tools/ci-package.py` Archive & Mutant Gate | **PASS + 9 / 9 Mutants Rejected** | Verifies all 11 required artifacts + OSI `LICENSE` SHA-256 + rejects missing/tampered/leaked/traversal mutants |
 
 ### P0-5 Negative-Control Tamper Detection Summary
 
-Six dedicated negative-control tests in `spectrum_test.mbt` prove that no audit routine can be fooled by subtly falsified outputs:
+Seven dedicated negative-control tests in `spectrum_test.mbt` prove that no audit routine can be fooled by subtly falsified outputs:
 
-1. `audit_lomb` rejects nudging `peak_power` (`+0.005`), faking `peak_fap`, altering `best_fit.amplitude`, or swapping `peak_frequency_hz`.
+1. `audit_lomb` rejects nudging `peak_power` (`+0.005`), faking `peak_fap` (including tiny `1e-38` → `5e-11` relative shifts), altering `best_fit.amplitude`, swapping `peak_frequency_hz`, tampering `time_variance_s2`, or tampering `fap_level_001`.
 2. `audit_dpss` rejects perturbing a single taper entry (`+0.002`) or shifting a concentration ratio (`-0.001`).
 3. `audit_multitaper` rejects inflating a single PSD bin (`×1.02`) or falsifying `eigenspectra_mean_power` (`×1.05`).
 4. `audit_ar` rejects perturbing `ar_coeffs[0]` (`+0.001`), injecting an unstable reflection coefficient (`|k| >= 1`), flipping `is_stable`, shifting `max_pole_radius`, or tampering an evaluated `ar_psd` bin.
@@ -85,7 +96,7 @@ Six dedicated negative-control tests in `spectrum_test.mbt` prove that no audit 
 
 ## 5. Out-of-Spec Non-Goals
 
-The following items are intentionally outside the scope of `MieMie1231/spectrum@0.1.0` and are explicitly documented rather than silently approximated:
+The following items are intentionally outside the scope of `MieMie1231/spectrum@0.1.1` and are explicitly documented rather than silently approximated:
 
 - **Native C/Fortran FFI (FFTW, LAPACK, BLAS, CUDA)**: All transforms and eigensolvers are implemented in clean-room pure MoonBit for portable `js`, `wasm-gc`, and `native` execution without native shared libraries.
 - **2D / Spatial-Image Spectral Estimation & Beamforming Arrays**: This release targets 1D time-series signals (unevenly or uniformly sampled).

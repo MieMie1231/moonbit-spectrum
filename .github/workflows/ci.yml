@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install offline verification Python dependencies
-        run: python3 -m pip install --upgrade numpy scipy astropy
+        run: python3 -m pip install --upgrade numpy scipy astropy spectrum
 
       - name: 1. Enforce moonc >= 1.0.0-rc1 compiler floor
         run: python3 tools/check-moonc-version.py
@@ -58,7 +58,7 @@ jobs:
       - name: 7. Package archive integrity & 9-mutant rejection gate
         run: python3 tools/ci-package.py
 
-      - name: 8. CLI subprocess contract tests (35 contracts)
+      - name: 8. CLI subprocess contract tests (40 contracts)
         run: python3 tools/ci-consumers.py
 
       - name: 9. Standalone external public consumer across 3 backends
@@ -71,7 +71,7 @@ jobs:
           node _build/js/release/build/cmd/render_svg/render_svg.js | head -n 2 | grep -q "<svg"
           node _build/js/release/build/cmd/render_html/render_html.js | head -n 2 | grep -q "<!DOCTYPE html>"
 
-      - name: 11. Independent NumPy/SciPy & Astropy oracles + clean tree check
+      - name: 11. Independent NumPy/SciPy, Astropy & cokelaer/spectrum oracles + clean tree check
         run: |
           python3 verification/verify_oracle.py
           python3 -m py_compile verification/verify_astropy.py
